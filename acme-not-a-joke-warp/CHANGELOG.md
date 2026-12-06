@@ -1,5 +1,13 @@
 # Revision history for acme-not-a-joke-warp
 
+## 0.1.0.0 revision 1 -- unreleased
+
+Bounds only, no code change: a Hackage metadata revision of acme-not-a-joke-warp-0.1.0.0.
+
+* Admit crypton 2.x (up to 2.3), crypton-x509 1.9 to 1.11, and tls 2.5 and
+  2.6. Built and tested with GHC 9.10.3 against the newest versions on
+  Hackage.
+
 ## 0.1.0.0 -- 2026-10-23
 
 * TLS-ALPN-01 challenges: `challengeMethod = TlsAlpn01` makes `runAutoHttps`
