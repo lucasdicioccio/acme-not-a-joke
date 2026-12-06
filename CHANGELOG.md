@@ -1,5 +1,14 @@
 # Revision history for acme-not-a-joke
 
+## 0.2.0.0 revision 1 -- unreleased
+
+Bounds only, no code change: a Hackage metadata revision of acme-not-a-joke-0.2.0.0.
+
+* Admit aeson 2.3, crypton 2.x (up to 2.3), crypton-x509 1.9 to 1.11, crypton-
+  asn1-encoding 0.11, jose 0.12 and 0.13, and http-client-tls 0.4. Built and
+  tested with GHC 9.10.3 against the newest versions on Hackage. (`jose` 0.13
+  deprecates `JWS.AsError`: a warning, not an error.)
+
 ## 0.2.0.0 -- 2026-10-23
 
 The first release since 0.1.0.0. It also contains the changes listed under
