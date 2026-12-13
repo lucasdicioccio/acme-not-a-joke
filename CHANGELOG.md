@@ -1,6 +1,6 @@
 # Revision history for acme-not-a-joke
 
-## Unreleased
+## 0.3.0.0 -- 2026-12-13
 
 Works with Pebble 2.10.3, without a shim. The directory changes break the API
 (a major version bump under the PVP).
