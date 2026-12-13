@@ -47,7 +47,10 @@ newtype Url (purpose :: Symbol) = Url Text
     deriving (Show, FromJSON, ToJSON)
 
 {- | The base URL of an ACME server, ending with a @/@ (see
-"Acme.NotAJoke.LetsEncrypt"), to which @directory@ is appended.
+"Acme.NotAJoke.LetsEncrypt"), to which @directory@ is appended; or the full
+URL of its directory, not ending with a @/@ (e.g.,
+@https:\/\/localhost:14000\/dir@ for Pebble). See
+'Acme.NotAJoke.Api.Directory.directory'.
 -}
 type BaseUrl = Text
 

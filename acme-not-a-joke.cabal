@@ -95,6 +95,18 @@ library
       http-types >= 0.12.4 && < 0.13,
       transformers >= 0.6.1 && < 0.7,
 
+test-suite pebble
+    type: exitcode-stdio-1.0
+    hs-source-dirs: test
+    main-is: Pebble.hs
+    ghc-options: -Wall -threaded
+    default-language: Haskell2010
+    default-extensions: OverloadedStrings
+    build-depends:
+      acme-not-a-joke,
+      base,
+      text,
+
 test-suite key-change
     type: exitcode-stdio-1.0
     hs-source-dirs: test

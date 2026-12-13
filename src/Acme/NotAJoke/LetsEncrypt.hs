@@ -5,7 +5,8 @@
 Use the staging server while developing: its certificates are not trusted by
 browsers, but its rate limits are much higher. Any other ACME server works
 the same, given its base URL (the URL of its directory without
-@directory@).
+@directory@), or the full URL of its directory when it is served elsewhere
+(e.g., @https:\/\/localhost:14000\/dir@ for Pebble).
 -}
 module Acme.NotAJoke.LetsEncrypt where
 

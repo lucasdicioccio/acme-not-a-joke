@@ -21,7 +21,10 @@ order, calling your code at step 2.
 
 module Acme.NotAJoke.Api.Challenge where
 
-import Data.Aeson (FromJSON (..), Value (..), encode, withObject, withText, (.:), (.:?))
+import Data.Aeson (FromJSON (..), Value (..), encode, withArray, withObject, withText, (.:), (.:?))
+import Data.Aeson.Types (Parser, parseEither)
+import qualified Data.Foldable as Foldable
+import Data.Maybe (catMaybes)
 import Data.Coerce (coerce)
 import Data.Text (Text)
 import Data.Time.Clock (UTCTime)
@@ -123,6 +126,30 @@ instance FromJSON (Challenge "challenge-unspecified") where
             <*> v .:? "error"
             <*> v .: "token"
             <*> (pure $ Object v)
+
+{- | Reads the challenges of an authorization, skipping the ones of a type
+this library does not know about when they cannot be read as a
+'Challenge' (e.g., @dns-persist-01@, which has no token).
+
+A challenge of a known type ('ChallengeDNS01', 'ChallengeHTTP01',
+'ChallengeTLSALPN01') which cannot be read still fails the whole list, and a
+challenge of an unknown type which can be read is kept (as a
+'ChallengeUnspec').
+-}
+parseChallenges :: Value -> Parser [Challenge "challenge-unspecified"]
+parseChallenges = withArray "Challenges" $ \arr ->
+    catMaybes <$> traverse parseOne (Foldable.toList arr)
+  where
+    parseOne :: Value -> Parser (Maybe (Challenge "challenge-unspecified"))
+    parseOne v =
+        case parseEither parseJSON v of
+            Right challenge -> pure (Just challenge)
+            Left err ->
+                case parseEither challengeType v of
+                    Right (ChallengeUnspec _) -> pure Nothing
+                    _ -> fail err
+    challengeType :: Value -> Parser ChallengeType
+    challengeType = withObject "Challenge" (.: "type")
 
 {- | An opaque Token that is required in ACME challenges to prove that you
 control a given resource.
