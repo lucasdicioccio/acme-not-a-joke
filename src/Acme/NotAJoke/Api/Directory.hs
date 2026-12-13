@@ -4,7 +4,9 @@
 a client fetches, which lists the URLs of the other endpoints.
 
 Only the directory URL is configured: it is 'directory' applied to the base
-URL of the server (see "Acme.NotAJoke.LetsEncrypt").
+URL of the server (see "Acme.NotAJoke.LetsEncrypt"). A server whose directory
+is not at @directory@ (e.g., Pebble serves it at @\/dir@) is configured
+with the full URL of its directory instead.
 -}
 module Acme.NotAJoke.Api.Directory where
 
@@ -19,11 +21,12 @@ import Acme.NotAJoke.Api.Meta
 
 {- | RFC-defined directory structure.
 
-Mainly contains a series of endpoints.
+Mainly contains a series of endpoints. The directory may hold more (e.g.,
+@newAuthz@), which is ignored; @meta@ is optional.
 -}
 data Directory
     = Directory
-    { meta :: Meta
+    { meta :: Maybe Meta
     , newNonce :: Endpoint "newNonce"
     , newAccount :: Endpoint "newAccount"
     , newOrder :: Endpoint "newOrder"
@@ -35,9 +38,17 @@ data Directory
 
 instance FromJSON Directory
 
--- | The directory endpoint of a server, given its base URL (which ends with a @/@).
+{- | The directory endpoint of a server, given its base URL.
+
+A base URL ending with a @/@ (e.g., 'Acme.NotAJoke.LetsEncrypt.letsencryptv2')
+gets @directory@ appended. Any other URL is taken as the full URL of the
+directory, for servers which serve it elsewhere (e.g.,
+@https:\/\/localhost:14000\/dir@ for Pebble).
+-}
 directory :: BaseUrl -> Endpoint "directory"
-directory baseUrl = coerce $ baseUrl <> "directory"
+directory baseUrl
+    | "/" `Text.isSuffixOf` baseUrl = coerce $ baseUrl <> "directory"
+    | otherwise = coerce baseUrl
 
 -- | Fetches the server's directory.
 fetchDirectory :: Endpoint "directory" -> IO (Either AcmeError Directory)

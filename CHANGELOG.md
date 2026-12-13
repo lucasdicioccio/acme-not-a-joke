@@ -1,5 +1,25 @@
 # Revision history for acme-not-a-joke
 
+## Unreleased
+
+Works with Pebble 2.10.3, without a shim. The directory changes break the API
+(a major version bump under the PVP).
+
+* Challenges of an unknown type which cannot be read (e.g., `dns-persist-01`,
+  which has no `token`) are skipped when reading an authorization, instead of
+  failing it. A known challenge type without a token still fails.
+  `parseChallenges` (in `Acme.NotAJoke.Api.Challenge`) does the reading.
+* `directory` (in `Acme.NotAJoke.Api.Directory`) takes a URL which does not end
+  with a `/` as the full URL of the directory, e.g.
+  `https://localhost:14000/dir` for Pebble. Base URLs ending with a `/` are
+  unchanged.
+* Breaking: the fields of `meta` are optional, as in RFC-8555: `Directory.meta`
+  is a `Maybe Meta`, `termsOfService` and `website` are `Maybe`s, and
+  `caaIdentities` is empty when missing. Pebble has no `website`.
+* A `pebble` test-suite runs DNS-01 dances against a Pebble server
+  (`scripts/pebble-test.sh` starts Pebble 2.10.3 with podman). It is
+  skipped unless `ACME_PEBBLE_DIRECTORY` is set.
+
 ## 0.2.0.0 revision 1 -- unreleased
 
 Bounds only, no code change: a Hackage metadata revision of acme-not-a-joke-0.2.0.0.

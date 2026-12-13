@@ -86,6 +86,8 @@ data Authorization a
     , identifier :: Field a "status" AuthorizationIdentifier
     , expires :: Field a "expires" (Maybe UTCTime)
     , challenges :: Field a "challenges" [Challenge "challenge-unspecified"]
+    -- ^ the challenges offered, without those of unknown types which have no
+    -- token (e.g., @dns-persist-01@, see 'parseChallenges')
     , wildcard :: Field a "wildcard" (Maybe Bool)
     }
 
@@ -105,7 +107,7 @@ instance FromJSON (Authorization "authorization-inspected") where
             <$> v .: "status"
             <*> v .: "identifier"
             <*> v .: "expires"
-            <*> v .: "challenges"
+            <*> (parseChallenges =<< v .: "challenges")
             <*> v .:? "wildcard"
 
 -- | Lookup an Authorization.

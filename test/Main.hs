@@ -10,6 +10,7 @@ import qualified Data.Aeson.KeyMap as KeyMap
 import qualified Data.ByteString.Lazy as LByteString
 import qualified Data.ByteString as ByteString
 import Data.List.NonEmpty (NonEmpty (..))
+import Data.Maybe (isNothing)
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as Encoding
 import System.Directory (getTemporaryDirectory, removeFile)
@@ -23,8 +24,12 @@ import qualified Data.X509 as X509
 import Acme.NotAJoke.Api.Account (deactivateAccountPayload)
 import Acme.NotAJoke.Api.Authorization
 import Acme.NotAJoke.Api.CSR
-import Acme.NotAJoke.Api.Challenge (Challenge (..), Token (..), isDNS01, isHTTP01)
-import Acme.NotAJoke.Api.Endpoint (Endpoint (..))
+import Acme.NotAJoke.Api.Challenge (Challenge (..), ChallengeType (..), Token (..), isDNS01, isHTTP01)
+import qualified Acme.NotAJoke.Api.Challenge as Challenge
+import Acme.NotAJoke.Api.Directory (Directory, directory)
+import qualified Acme.NotAJoke.Api.Directory as Directory
+import Acme.NotAJoke.Api.Endpoint (Endpoint (..), Url (..), raw)
+import qualified Acme.NotAJoke.Api.Meta as Meta
 import Acme.NotAJoke.Api.JWS (AcmeHeader, KID (..), acmeJWSAlg, jwkSign, kidSign, setAcmeJWSAlg)
 import Acme.NotAJoke.Api.Nonce (Nonce (..))
 import Acme.NotAJoke.Api.Revocation
@@ -115,6 +120,34 @@ main = do
         either fst (const 0) (pickChallenges isHTTP01 [(1 :: Int, apexAuthz), (2, wildcardAuthz)]) == 2
     check "an expired authorization fails the order" $
         isLeft (pickChallenges isDNS01 [(1 :: Int, expiredAuthz)])
+
+    -- challenge types this library does not know about (Pebble 2.10.3)
+    let persistAuthz = decodeAuthorization pebbleAuthorizationJSON
+    check "dns-persist-01, an authorization offering it is read" $
+        fmap (length . challenges) persistAuthz == Just 3
+    check "dns-persist-01, the challenge without a token is skipped" $
+        fmap (map challengeType . challenges) persistAuthz
+            == Just [ChallengeHTTP01, ChallengeDNS01, ChallengeUnspec "future-01"]
+    check "dns-persist-01, dns-01 is still picked" $
+        fmap (map (\(_, _, c) -> challengeToken c)) (maybe (Left (0, "")) (\a -> pickChallenges isDNS01 [(1 :: Int, a)]) persistAuthz)
+            == Right [Token "dns-token"]
+    check "a known challenge type without a token still fails" $
+        isNothing (decodeAuthorization (pebbleAuthorizationWith "{\"type\":\"dns-01\",\"url\":\"https://acme.test/chall/x\",\"status\":\"pending\"}"))
+
+    -- directories
+    check "directory, Let's Encrypt shape" $
+        fmap (fmap (fmap urlText . Meta.website) . Directory.meta) (decodeDirectory letsEncryptDirectoryJSON)
+            == Just (Just (Just "https://letsencrypt.org"))
+    check "directory, Pebble 2.10.3 shape (no website)" $
+        fmap (fmap (\m -> (Meta.caaIdentities m, fmap urlText (Meta.website m))) . Directory.meta) (decodeDirectory pebbleDirectoryJSON)
+            == Just (Just (["pebble.letsencrypt.org"], Nothing))
+    check "directory, without meta" $
+        fmap (isNothing . Directory.meta) (decodeDirectory "{\"newNonce\":\"n\",\"newAccount\":\"a\",\"newOrder\":\"o\",\"keyChange\":\"k\",\"renewalInfo\":\"r\",\"revokeCert\":\"c\"}")
+            == Just True
+    check "directory, URL from a base URL" $
+        raw (directory "https://acme-v02.api.letsencrypt.org/") == "https://acme-v02.api.letsencrypt.org/directory"
+    check "directory, URL given in full" $
+        raw (directory "https://localhost:14000/dir") == "https://localhost:14000/dir"
 
     -- revocations
     Right [cert] <- pure $ decodeCertificateChain certificate
@@ -208,6 +241,47 @@ decodeAuthorization = decode
 
 challengeToken :: Challenge "challenge-unspecified" -> Token
 challengeToken = token
+
+challengeType :: Challenge "challenge-unspecified" -> ChallengeType
+challengeType = Challenge.type_
+
+urlText :: Url a -> Text.Text
+urlText (Url txt) = txt
+
+decodeDirectory :: LByteString.ByteString -> Maybe Directory
+decodeDirectory = decode
+
+{- | An authorization as Pebble 2.10.3 gives it: a @dns-persist-01@ challenge,
+without a token, next to the usual ones, plus an unknown type with a token.
+-}
+pebbleAuthorizationJSON :: LByteString.ByteString
+pebbleAuthorizationJSON =
+    pebbleAuthorizationWith $
+        mconcat
+            [ "{\"type\":\"http-01\",\"url\":\"https://acme.test/chall/h\",\"status\":\"pending\",\"token\":\"http-token\"}"
+            , ",{\"type\":\"dns-persist-01\",\"url\":\"https://acme.test/chall/p\",\"status\":\"pending\",\"issuer-domain-names\":[\"pebble.letsencrypt.org\"]}"
+            , ",{\"type\":\"dns-01\",\"url\":\"https://acme.test/chall/d\",\"status\":\"pending\",\"token\":\"dns-token\"}"
+            , ",{\"type\":\"future-01\",\"url\":\"https://acme.test/chall/f\",\"status\":\"pending\",\"token\":\"future-token\"}"
+            ]
+
+pebbleAuthorizationWith :: LByteString.ByteString -> LByteString.ByteString
+pebbleAuthorizationWith challengesJSON =
+    mconcat
+        [ "{\"status\":\"pending\""
+        , ",\"identifier\":{\"type\":\"dns\",\"value\":\"example.com\"}"
+        , ",\"expires\":\"2026-10-29T20:00:00Z\""
+        , ",\"challenges\":[" <> challengesJSON <> "]"
+        , "}"
+        ]
+
+letsEncryptDirectoryJSON :: LByteString.ByteString
+letsEncryptDirectoryJSON =
+    "{\"keyChange\":\"https://acme.test/acme/key-change\",\"meta\":{\"caaIdentities\":[\"letsencrypt.org\"],\"termsOfService\":\"https://letsencrypt.org/tos.pdf\",\"website\":\"https://letsencrypt.org\"},\"newAccount\":\"https://acme.test/acme/new-acct\",\"newNonce\":\"https://acme.test/acme/new-nonce\",\"newOrder\":\"https://acme.test/acme/new-order\",\"renewalInfo\":\"https://acme.test/acme/renewal-info\",\"revokeCert\":\"https://acme.test/acme/revoke-cert\"}"
+
+-- | The directory of Pebble 2.10.3: no @website@, and extra @meta@ fields.
+pebbleDirectoryJSON :: LByteString.ByteString
+pebbleDirectoryJSON =
+    "{\"keyChange\":\"https://localhost:14000/rollover-account-key\",\"meta\":{\"caaIdentities\":[\"pebble.letsencrypt.org\"],\"externalAccountRequired\":false,\"profiles\":{\"default\":\"The profile you know and love\",\"shortlived\":\"A short-lived cert profile, without actual enforcement\"},\"termsOfService\":\"data:text/plain,Do%20what%20thou%20wilt\"},\"newAccount\":\"https://localhost:14000/sign-me-up\",\"newNonce\":\"https://localhost:14000/nonce-plz\",\"newOrder\":\"https://localhost:14000/order-plz\",\"renewalInfo\":\"https://localhost:14000/draft-ietf-acme-ari-03/renewalInfo\",\"revokeCert\":\"https://localhost:14000/revoke-cert\"}"
 
 {- | An authorization for example.com, in the shape Let's Encrypt gives:
 wildcard authorizations only offer a DNS-01 challenge.
