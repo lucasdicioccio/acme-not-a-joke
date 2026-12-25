@@ -4,7 +4,7 @@ module Main (main) where
 
 import Control.Concurrent (forkIO, killThread)
 import Control.Exception (SomeException, bracket, try)
-import Control.Monad (unless)
+import Control.Monad (forM_, unless, when)
 import Crypto.Hash.Algorithms (SHA256 (..))
 import qualified Crypto.PubKey.RSA as RSA
 import qualified Crypto.PubKey.RSA.PKCS15 as PKCS15
@@ -13,20 +13,25 @@ import Data.ASN1.Encoding (decodeASN1')
 import Data.ASN1.Types (ASN1 (..), ASN1StringEncoding (UTF8), asn1CharacterString, getObjectID)
 import Data.ByteString (ByteString)
 import qualified Data.ByteString as ByteString
-import Data.IORef (newIORef, readIORef, writeIORef)
+import Data.IORef (modifyIORef', newIORef, readIORef, writeIORef)
 import qualified Data.X509 as X509
 import Data.X509.Validation (SignatureVerification (..), verifySignedSignature)
+import qualified Network.HTTP.Client as HTTP
 import Network.HTTP.Types (status200)
 import qualified Network.Socket as Socket
 import qualified Network.TLS as TLS
 import Network.Wai (responseLBS)
-import Network.Wai.Handler.Warp (Port, Settings, defaultSettings, openFreePort, setOnException)
+import Network.Wai.Handler.Warp (Port, Settings, defaultSettings, openFreePort, setOnException, testWithApplication)
 import Network.Wai.Handler.WarpTLS (runTLSSocket)
 import System.Exit (exitFailure)
 import Time.Types (Date (..), DateTime (..), Month (..), TimeOfDay (..))
 
-import Acme.NotAJoke.Api.Validation (KeyAuthorization (..))
+import Acme.NotAJoke.Api.Authorization (AuthorizationInspected (..))
+import Acme.NotAJoke.Api.Challenge (Token (..))
+import Acme.NotAJoke.Api.Validation (KeyAuthorization (..), sha256digest)
 import Acme.NotAJoke.CertManagement (acmeIdentifierDigest, acmeIdentifierOID, acmeTLSALPNProtocol)
+import Acme.NotAJoke.Client (PrepareStep (..))
+import Acme.NotAJoke.Dancer (DanceStep (..))
 import Acme.NotAJoke.KeyManagement (genRSAKey)
 import Acme.NotAJoke.Wai.TlsAlpn01
 import Acme.NotAJoke.Wai.WarpTLS (liveTlsSettings, newCertificateStore, setCredential)
@@ -40,6 +45,7 @@ main = do
     Right challenge <- challengeCredential key "a.test" keyAuth
     challengeCertificateHasTheExtension key challenge
     storeLooksUpChallenges challenge
+    stepsHandleEveryStep
     serverAnswersChallenges challenge
     putStrLn "ok"
 
@@ -85,6 +91,109 @@ storeLooksUpChallenges challenge = do
     deleteTlsAlpn01 store "a.test"
     deleted <- lookupTlsAlpn01 store "a.test"
     check "deleted challenges are gone" (null (fmap fst deleted))
+
+{- | The constructors of 'DanceStep' (and of 'PrepareStep').
+
+When the library adds a step, 'stepName' then 'exampleStep' stop compiling
+(incomplete patterns are errors), hence no step can be left out of
+'stepsHandleEveryStep'.
+-}
+data StepName
+    = PrepareStarting
+    | PrepareGotDirectory
+    | PrepareGettingNonce
+    | PrepareGotAccount
+    | PrepareGotOrder
+    | PrepareGotAuthorization
+    | StepAuthorizing
+    | StepValidation
+    | StepWaitingForValidation
+    | StepOrderIsFinalized
+    | StepValidOrder
+    | StepInvalidOrder
+    | StepOtherError
+    | StepAcmeFailure
+    | StepDone
+    deriving (Show, Eq, Enum, Bounded)
+
+stepName :: DanceStep -> StepName
+stepName step =
+    case step of
+        Prepare Starting -> PrepareStarting
+        Prepare (GotDirectory _) -> PrepareGotDirectory
+        Prepare GettingNonce -> PrepareGettingNonce
+        Prepare (GotAccount _) -> PrepareGotAccount
+        Prepare (GotOrder _) -> PrepareGotOrder
+        Prepare (GotAuthorization _) -> PrepareGotAuthorization
+        Authorizing _ -> StepAuthorizing
+        Validation _ -> StepValidation
+        WaitingForValidation _ -> StepWaitingForValidation
+        OrderIsFinalized _ -> StepOrderIsFinalized
+        ValidOrder _ -> StepValidOrder
+        InvalidOrder _ -> StepInvalidOrder
+        OtherError _ -> StepOtherError
+        AcmeFailure _ -> StepAcmeFailure
+        Done _ _ -> StepDone
+
+{- | A step for each name. The step handler only reads the authorization and
+the validation: the other steps carry a value which fails when it is read.
+-}
+exampleStep :: AuthorizationInspected -> StepName -> DanceStep
+exampleStep authz name =
+    case name of
+        PrepareStarting -> Prepare Starting
+        PrepareGotDirectory -> Prepare (GotDirectory unread)
+        PrepareGettingNonce -> Prepare GettingNonce
+        PrepareGotAccount -> Prepare (GotAccount unread)
+        PrepareGotOrder -> Prepare (GotOrder unread)
+        PrepareGotAuthorization -> Prepare (GotAuthorization authz)
+        StepAuthorizing -> Authorizing unread
+        StepValidation -> Validation (Token "token", keyAuth, sha256digest keyAuth)
+        StepWaitingForValidation -> WaitingForValidation 0
+        StepOrderIsFinalized -> OrderIsFinalized unread
+        StepValidOrder -> ValidOrder unread
+        StepInvalidOrder -> InvalidOrder unread
+        StepOtherError -> OtherError "stop"
+        StepAcmeFailure -> AcmeFailure unread
+        StepDone -> Done unread unread
+  where
+    unread :: a
+    unread = error ("the step handler reads the value of " <> show name)
+
+{- | Gives every step to the step handler while a challenge is served: the
+wrapped handler sees it, and only the last steps of a dance stop serving the
+challenge.
+-}
+stepsHandleEveryStep :: IO ()
+stepsHandleEveryStep = do
+    authz <- inspectedAuthorization
+    store <- newTlsAlpn01Store
+    seen <- newIORef []
+    handle <- tlsAlpn01Steps store (\step -> modifyIORef' seen (stepName step :))
+    forM_ [minBound .. maxBound] $ \name -> do
+        before <- listTlsAlpn01 store
+        when (null before) $
+            mapM_ (handle . exampleStep authz) [PrepareGotAuthorization, StepValidation]
+        writeIORef seen []
+        handle (exampleStep authz name)
+        names <- readIORef seen
+        check ("the wrapped handler sees " <> show name) (names == [name])
+        served <- listTlsAlpn01 store
+        if name `elem` [StepInvalidOrder, StepOtherError, StepAcmeFailure, StepDone]
+            then check ("the challenge is removed after " <> show name) (null served)
+            else check ("the challenge is served after " <> show name) (served == ["a.test"])
+
+-- | A pending authorization for @a.test@, as replied by an ACME server.
+inspectedAuthorization :: IO AuthorizationInspected
+inspectedAuthorization =
+    testWithApplication (pure app) $ \port -> do
+        manager <- HTTP.newManager HTTP.defaultManagerSettings
+        req <- HTTP.parseRequest ("http://127.0.0.1:" <> show port)
+        AuthorizationInspected <$> HTTP.httpLbs req manager
+  where
+    app _ respond = respond $ responseLBS status200 [] body
+    body =
+        "{\"status\":\"pending\",\"identifier\":{\"type\":\"dns\",\"value\":\"a.test\"},\"expires\":null,\"challenges\":[]}"
 
 {- | Runs a warp-tls server with a regular certificate and the challenges of a
 store, and checks what TLS clients get.

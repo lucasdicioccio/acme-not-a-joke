@@ -1,5 +1,16 @@
 # Revision history for acme-not-a-joke-wai
 
+## 0.1.0.1 -- 2026-12-25
+
+* Fix TLS-ALPN-01 dances, which never got a certificate: the step handler of
+  `Acme.NotAJoke.Wai.TlsAlpn01` (`runAcmeDance_tlsalpn01_wai` and
+  `tlsAlpn01Steps`) had no case for the `Authorizing` step, and threw a
+  "Non-exhaustive patterns in case" exception before the challenge was served.
+  HTTP-01 dances were not affected.
+* Incomplete patterns are compilation errors in this package, and the
+  `tls-alpn-01` test-suite runs the step handler over every step of a dance.
+* Contains the bounds of 0.1.0.0 revision 1, below.
+
 ## 0.1.0.0 revision 1 -- unreleased
 
 Bounds only, no code change: a Hackage metadata revision of acme-not-a-joke-wai-0.1.0.0.
