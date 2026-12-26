@@ -7,7 +7,7 @@ What's new in 0.2.0.0: https://lucasdicioccio.github.io/acme-not-a-joke/acme-not
 
 Latest releases: acme-not-a-joke 0.3.0.0, acme-not-a-joke-wai 0.1.0.1, acme-not-a-joke-warp 0.1.0.0.
 With Let's Encrypt, use acme-not-a-joke 0.3 or later; TLS-ALPN-01 also needs acme-not-a-joke-wai 0.1.0.1 or later.
-As of 2026-12-26, TLS-ALPN-01 has been seen to work with Let's Encrypt; HTTP-01 has not been tried with it yet.
+As of 2026-12-26, with these releases, HTTP-01 has got certificates from Let's Encrypt staging and production, and TLS-ALPN-01 from staging.
 Capabilities: DNS-01, HTTP-01 and TLS-ALPN-01 (RFC 8737) challenges; wildcard and multi-name orders over DNS-01;
 certificate revocation; account key rollover (keyChange); account deactivation; JWS with RS256, ES256/384/512 or EdDSA;
 errors as values (Either AcmeError); automatic HTTPS for warp (acme-not-a-joke-warp).

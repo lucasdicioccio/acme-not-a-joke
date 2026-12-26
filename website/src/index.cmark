@@ -25,11 +25,11 @@ by which a provider such as Let's Encrypt issues TLS certificates.
 The package is named `acme-not-a-joke` because `acme-` packages on Hackage
 typically are "joke" packages. This one is not.
 
-**New: TLS-ALPN-01 challenges work with Let's Encrypt**: a warp server gets its
-certificate without port 80. This was seen on the staging server with
-`acme-not-a-joke` 0.3.0.0 and `acme-not-a-joke-wai` 0.1.0.1, now on Hackage;
-use these versions or later. HTTP-01 is supported too, but has not been tried
-with Let's Encrypt yet. Read
+**New: HTTP-01 and TLS-ALPN-01 challenges work with Let's Encrypt**: a warp
+server gets its own certificate, over port 80 with HTTP-01 or over port 443
+with TLS-ALPN-01. With `acme-not-a-joke` 0.3.0.0 and `acme-not-a-joke-wai`
+0.1.0.1 from Hackage, HTTP-01 got a production certificate, and TLS-ALPN-01 a
+staging one. Use these versions or later. Read
 [how to use both, and what has been tried](/http-01-and-tls-alpn-01.html).
 
 ```hs

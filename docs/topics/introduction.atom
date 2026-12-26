@@ -17,15 +17,34 @@ terminating TLS on the way. Port 80 is not needed.
 &lt;p&gt;Both are supported. Neither can validate a wildcard name such as
 &lt;code&gt;*.example.org&lt;/code&gt;, which needs a DNS-01 challenge.&lt;/p&gt;
 &lt;h3 id="what-has-been-tried"&gt;What has been tried&lt;/h3&gt;
-&lt;p&gt;As of 26 December 2026, TLS-ALPN-01 has been seen to work with Let’s Encrypt.
-HTTP-01 has not been tried with it yet.&lt;/p&gt;
+&lt;p&gt;As of 26 December 2026, both challenges have been seen to work with Let’s
+Encrypt.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;HTTP-01&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;em&gt;Let’s Encrypt staging, published packages.&lt;/em&gt; A program using &lt;code&gt;runAutoHttps&lt;/code&gt;
+got a first certificate, then renewed it when forced to. It ran with
+acme-not-a-joke 0.3.0.0, acme-not-a-joke-wai 0.1.0.1 and
+acme-not-a-joke-warp 0.1.0.0, behind an nginx that passes on only the
+challenge path, &lt;code&gt;/.well-known/acme-challenge/&lt;/code&gt;.
+&lt;/li&gt;
+&lt;li&gt;&lt;em&gt;Let’s Encrypt production, same packages.&lt;/em&gt; On 26 December 2026, the same
+program behind the same nginx got one trusted certificate, in 17 seconds.
+The program is &lt;a href="https://github.com/lucasdicioccio/salmon/pull/494"&gt;on GitHub&lt;/a&gt;.
+&lt;/li&gt;
+&lt;li&gt;&lt;em&gt;Let’s Encrypt staging, Kitchen-Sink.&lt;/em&gt; A build of the main branch of
+&lt;a href="https://kitchensink-tech.github.io/"&gt;Kitchen-Sink&lt;/a&gt;, run with &lt;code&gt;--acmeChallenge http-01&lt;/code&gt;, got a first
+certificate, then a forced renewal that it served without a restart. It has
+not been tried in production. Kitchen-Sink 0.3.0.0 does not have this option;
+&lt;a href="https://github.com/kitchensink-tech/kitchensink/pull/68"&gt;0.4.0.0&lt;/a&gt; is the
+release meant to add it.
+&lt;/li&gt;
+&lt;/ul&gt;
 &lt;p&gt;&lt;strong&gt;TLS-ALPN-01&lt;/strong&gt;&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;em&gt;Let’s Encrypt staging, published packages.&lt;/em&gt; A new site got its certificate
 about 15 seconds after it started, and served it on port 443. It ran
-&lt;a href="https://kitchensink-tech.github.io/"&gt;Kitchen-Sink&lt;/a&gt; 0.3.0.0 with
-acme-not-a-joke 0.3.0.0, acme-not-a-joke-wai 0.1.0.1 and
-acme-not-a-joke-warp 0.1.0.0.
+Kitchen-Sink 0.3.0.0 with acme-not-a-joke 0.3.0.0, acme-not-a-joke-wai
+0.1.0.1 and acme-not-a-joke-warp 0.1.0.0.
 &lt;/li&gt;
 &lt;li&gt;&lt;em&gt;Let’s Encrypt production, earlier patched build.&lt;/em&gt; On 23 December 2026, a
 public Kitchen-Sink site got a trusted certificate. That build already had
@@ -39,17 +58,21 @@ seconds later, without a restart.
 with its validation enabled.
 &lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;&lt;strong&gt;HTTP-01&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Not tested&lt;/strong&gt;&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;No run against an ACME server is recorded: not Let’s Encrypt, and not Pebble.
+&lt;li&gt;With either challenge: validation over IPv6, and the renewal of a production
+certificate.
 &lt;/li&gt;
-&lt;li&gt;The test suite of acme-not-a-joke-wai checks, without an ACME server, that
-the middleware answers the challenge requests, and that answers are added
-and removed at the right steps.
+&lt;li&gt;With HTTP-01: a closed port 80, several names in one certificate, and a
+renewal that comes due by itself. The renewals above were forced.
+&lt;/li&gt;
+&lt;li&gt;With TLS-ALPN-01: a production certificate or a renewal with the published
+packages.
 &lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;Not checked yet: a production certificate or a renewal with the published
-packages, the renewal of a production certificate, and validation over IPv6.&lt;/p&gt;
+&lt;p&gt;If Let’s Encrypt refuses the answer to a challenge, the log of
+acme-not-a-joke-warp 0.1.0.0 only says that the server could not validate the
+challenge. It does not give Let’s Encrypt’s reason.&lt;/p&gt;
 &lt;h3 id="versions-needed"&gt;Versions needed&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;acme-not-a-joke 0.3 or later&lt;/strong&gt;, whatever the challenge. With 0.2.0.0, an
