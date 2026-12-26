@@ -18,6 +18,8 @@
 
 # acme-not-a-joke
 
+acme-not-a-joke's development is [sponsored](/sponsors.html) by [Koli SAS](https://www.getkoli.co/) and [Buckette](https://www.buckette.co/).
+
 A Haskell library of primitives to perform ACME certifications
 ([RFC 8555](https://datatracker.ietf.org/doc/html/rfc8555)): the protocol
 by which a provider such as Let's Encrypt issues TLS certificates.

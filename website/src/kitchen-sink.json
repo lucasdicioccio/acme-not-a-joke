@@ -3,5 +3,6 @@
 , "basePath": "/acme-not-a-joke"
 , "twitterLogin": "lucasdicioccio"
 , "commands": []
+, "menu": [{"label": "Sponsors", "url": "/sponsors.html"}]
 , "api": {"tag":"NoProxying"}
 }
