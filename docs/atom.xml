@@ -169,7 +169,14 @@ shows how to build the &lt;code&gt;AcmeDancer&lt;/code&gt;, and how to store and
 it gets. The
 &lt;a href="https://github.com/lucasdicioccio/acme-not-a-joke/tree/main/acme-not-a-joke-warp#readme"&gt;README of acme-not-a-joke-warp&lt;/a&gt;
 lists the other settings, the files written and the renewal times.&lt;/p&gt;
-&lt;/section&gt;&lt;/div&gt;</content><link href="https://lucasdicioccio.github.io/acme-not-a-joke/http-01-and-tls-alpn-01.html" rel="alternate"/><summary type="text">How to get certificates with HTTP-01 or TLS-ALPN-01 challenges from a warp server, which package versions to use, and what has been seen to work so far.</summary></entry><entry><id>https://lucasdicioccio.github.io/acme-not-a-joke/acme-not-a-joke-0.2.0.0.html</id><title type="text">What's new in acme-not-a-joke 0.2.0.0</title><updated>2026-10-23T08:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;h2 id="whats-new-in-acme-not-a-joke-0200"&gt;What’s new in acme-not-a-joke 0.2.0.0&lt;/h2&gt;
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://lucasdicioccio.github.io/acme-not-a-joke/http-01-and-tls-alpn-01.html" rel="alternate"/><summary type="text">How to get certificates with HTTP-01 or TLS-ALPN-01 challenges from a warp server, which package versions to use, and what has been seen to work so far.</summary></entry><entry><id>https://lucasdicioccio.github.io/acme-not-a-joke/sponsors.html</id><title type="text">Sponsors</title><updated>2026-12-26T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;acme-not-a-joke’s development is sponsored by:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://www.getkoli.co/"&gt;Koli SAS&lt;/a&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://www.buckette.co/"&gt;Buckette&lt;/a&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://lucasdicioccio.github.io/acme-not-a-joke/sponsors.html" rel="alternate"/><summary type="text">The companies that sponsor acme-not-a-joke.</summary></entry><entry><id>https://lucasdicioccio.github.io/acme-not-a-joke/acme-not-a-joke-0.2.0.0.html</id><title type="text">What's new in acme-not-a-joke 0.2.0.0</title><updated>2026-10-23T08:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;h2 id="whats-new-in-acme-not-a-joke-0200"&gt;What’s new in acme-not-a-joke 0.2.0.0&lt;/h2&gt;
 &lt;p&gt;Three packages were published on Hackage on 2026-10-23:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;a href="https://hackage.haskell.org/package/acme-not-a-joke-0.2.0.0"&gt;&lt;code&gt;acme-not-a-joke&lt;/code&gt; 0.2.0.0&lt;/a&gt;,

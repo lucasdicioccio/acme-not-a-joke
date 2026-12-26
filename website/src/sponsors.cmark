@@ -1,0 +1,43 @@
+=base:build-info.json
+{"layout":"article"
+,"publicationStatus":"Public"
+}
+
+=base:preamble.json
+{"author": "Lucas DiCioccio"
+,"date": "2026-12-26T00:00:00Z"
+,"title": "Sponsors"
+}
+
+=base:topic.json
+{"topics":[]
+,"keywords":["sponsors"]
+}
+
+=base:social.json
+{"twitter": "lucasdicioccio"
+,"linkedin": "lucasdicioccio"
+,"github": "lucasdicioccio"
+,"mastodon": "https://fosstodon.org/@lucasdicioccio"
+}
+
+=base:summary.cmark
+The companies that sponsor acme-not-a-joke.
+
+=base:main-content.cmark
+
+acme-not-a-joke's development is sponsored by:
+
+- [Koli SAS](https://www.getkoli.co/)
+- [Buckette](https://www.buckette.co/)
+
+=base:main-css.tramaj-json
+{ "format": "css"
+, "contents":
+  [ ""
+  , "@import \"`$ctx.pathPrefix`/css/dev.css\";"
+  , "@import \"`$ctx.pathPrefix`/css/colors.css\";"
+  , "@import \"`$ctx.pathPrefix`/css/article.css\";"
+  , "@import \"`$ctx.pathPrefix`/css/navigation.css\";"
+  ]
+}
