@@ -92,6 +92,13 @@ thrown: errors of the ACME server, network failures, and errors while reading
 or writing files all are reported as an `Event` to `onEvent` (which prints a
 line on stderr by default).
 
+When the ACME server refuses a challenge, the line has its reason (the type and
+detail of the problem, as escaped and shortened text):
+
+```
+acme-not-a-joke-warp: example.dicioccio.fr: no certificate, next attempt at 2026-12-26 12:02:00 UTC: the ACME server could not validate the challenge for example.dicioccio.fr (http-01): urn:ietf:params:acme:error:unauthorized: 192.0.2.1: Invalid response from http://example.dicioccio.fr/.well-known/acme-challenge/x5ZxDJPOnlx7: 404
+```
+
 ACME providers limit the number of failed validations (five per hour and per
 name at Let's Encrypt): keep that in mind when changing `retryDelay`, and use
 the staging environment (`staging_letsencryptv2`) while testing.

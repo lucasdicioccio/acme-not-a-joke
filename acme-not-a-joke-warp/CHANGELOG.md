@@ -1,5 +1,19 @@
 # Revision history for acme-not-a-joke-warp
 
+## 0.1.0.1 -- unreleased
+
+No API change.
+
+* When the ACME server refuses a challenge (HTTP-01 or TLS-ALPN-01), the
+  failure reported to `onEvent`, and logged, gives the reason of the server:
+  the name, the type of the challenge, and the type and detail of the problem.
+  It only was "the ACME server could not validate the challenge". An order
+  which fails for another reason is reported with the problem of the order.
+* The failure of a request rejected by the ACME server also gives the name and
+  the type of the problem, not only its detail.
+* Texts of the ACME server are escaped to printable ASCII, on one line, and
+  shortened before they are reported.
+
 ## 0.1.0.0 revision 3 -- 2026-12-26
 
 Bounds only, no code change: a Hackage metadata revision of acme-not-a-joke-warp-0.1.0.0.
