@@ -35,6 +35,7 @@ import Acme.NotAJoke.Api.Endpoint
 import Acme.NotAJoke.Api.Field
 import Acme.NotAJoke.Api.JWS
 import Acme.NotAJoke.Api.Nonce
+import Acme.NotAJoke.Internal.BadNonce (retryBadNonce)
 
 -- | RFC-defined Challenge types.
 data ChallengeType
@@ -166,7 +167,7 @@ newtype ChallengeAttempted = ChallengeAttempted Response
 For instance, after installing the required DNS-records.
 -}
 postReplyChallenge :: JWS.JWK -> KID -> Challenge a -> Nonce -> IO (Either AcmeError ChallengeAttempted)
-postReplyChallenge jwk kid challenge nonce = do
+postReplyChallenge jwk kid challenge nonce0 = retryBadNonce nonce0 $ \nonce -> do
     ebody <- (kidSign jwk ep kid nonce $ encode emptyObject)
     case ebody of
         Right body -> do
@@ -180,7 +181,7 @@ postReplyChallenge jwk kid challenge nonce = do
 
 -- | Query the ACME server about the status of a given challenge.
 postGetChallenge :: JWS.JWK -> KID -> Challenge a -> Nonce -> IO (Either AcmeError ChallengeAttempted)
-postGetChallenge jwk kid challenge nonce = do
+postGetChallenge jwk kid challenge nonce0 = retryBadNonce nonce0 $ \nonce -> do
     ebody <- (kidSign jwk ep kid nonce "")
     case ebody of
         Right body -> do

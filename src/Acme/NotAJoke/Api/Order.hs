@@ -37,6 +37,7 @@ import Acme.NotAJoke.Api.Endpoint
 import Acme.NotAJoke.Api.Field
 import Acme.NotAJoke.Api.JWS
 import Acme.NotAJoke.Api.Nonce
+import Acme.NotAJoke.Internal.BadNonce (retryBadNonce)
 
 -- | RFC-defined order statuses.
 data OrderStatus
@@ -160,7 +161,7 @@ readOrderCreated (OrderCreated rsp) = decode $ HTTP.responseBody rsp
 
 -- | Requests a new order to the server.
 postNewOrder :: JWS.JWK -> Endpoint "newOrder" -> KID -> Nonce -> Order "order-create" -> IO (Either AcmeError OrderCreated)
-postNewOrder jwk ep kid nonce ord = do
+postNewOrder jwk ep kid nonce0 ord = retryBadNonce nonce0 $ \nonce -> do
     ebody <- (kidSign jwk ep kid nonce $ encode $ serialized)
     case ebody of
         Right body -> do
@@ -215,7 +216,7 @@ readCertificateUrl order =
 
 -- | Fetches a known order to inspect its status.
 postGetOrder :: JWS.JWK -> Url "order" -> KID -> Nonce -> IO (Either AcmeError OrderInspected)
-postGetOrder jwk orderurl kid nonce = do
+postGetOrder jwk orderurl kid nonce0 = retryBadNonce nonce0 $ \nonce -> do
     ebody <- (kidSign jwk ep kid nonce "")
     case ebody of
         Right body -> do
@@ -250,7 +251,7 @@ is @ready@): sends the CSR, whose names must be the identifiers of the
 order.
 -}
 postFinalizeOrder :: JWS.JWK -> KID -> Url "finalize-order" -> Finalize -> Nonce -> IO (Either AcmeError OrderFinalized)
-postFinalizeOrder jwk kid finalizeurl finalizeobj nonce = do
+postFinalizeOrder jwk kid finalizeurl finalizeobj nonce0 = retryBadNonce nonce0 $ \nonce -> do
     ebody <- (kidSign jwk ep kid nonce $ encode $ serialized)
     case ebody of
         Right body -> do

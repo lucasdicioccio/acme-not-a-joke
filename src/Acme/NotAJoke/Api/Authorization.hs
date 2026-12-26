@@ -24,6 +24,7 @@ import Acme.NotAJoke.Api.Endpoint
 import Acme.NotAJoke.Api.Field
 import Acme.NotAJoke.Api.JWS
 import Acme.NotAJoke.Api.Nonce
+import Acme.NotAJoke.Internal.BadNonce (retryBadNonce)
 
 -- | RFC-defined authorization statuses.
 data AuthorizationStatus
@@ -116,7 +117,7 @@ readAuthorization (AuthorizationInspected rsp) = decode $ HTTP.responseBody rsp
 
 -- | Inspects an authorization from its URL.
 postGetAuthorization :: JWS.JWK -> KID -> Url "authorization" -> Nonce -> IO (Either AcmeError AuthorizationInspected)
-postGetAuthorization jwk kid authUrl nonce = do
+postGetAuthorization jwk kid authUrl nonce0 = retryBadNonce nonce0 $ \nonce -> do
     ebody <- (kidSign jwk ep kid nonce "")
     case ebody of
         Right body -> do

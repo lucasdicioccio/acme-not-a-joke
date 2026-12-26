@@ -13,6 +13,7 @@ import qualified Crypto.JOSE.JWS as JWS
 import Acme.NotAJoke.Api.Endpoint
 import Acme.NotAJoke.Api.JWS
 import Acme.NotAJoke.Api.Nonce
+import Acme.NotAJoke.Internal.BadNonce (retryBadNonce)
 
 {- | The goal of the whole ACME dance is to retrieve such Certificate.
 
@@ -40,7 +41,7 @@ readPEM (Certificate rsp) = PEM $ HTTP.responseBody rsp
 'Acme.NotAJoke.Api.Order.readCertificateUrl').
 -}
 postGetCertificate :: JWS.JWK -> KID -> Url "certificate" -> Nonce -> IO (Either AcmeError Certificate)
-postGetCertificate jwk kid certificateUrl nonce = do
+postGetCertificate jwk kid certificateUrl nonce0 = retryBadNonce nonce0 $ \nonce -> do
     let headers = [("Accept", "application/pem-certificate-chain")]
     ebody <- (kidSign jwk ep kid nonce "")
     case ebody of

@@ -21,6 +21,10 @@ by the ACME server), or whether the response was not the expected one. Only
 network-level failures (no connection, TLS errors) are raised as exceptions (the
 `HttpException` from `http-client`).
 
+A request whose nonce the server rejects (`badNonce`) is sent again with the
+fresh nonce of the error, at most three times, before the error is returned. No
+other error is retried.
+
 Design-wise, the library uses a TypeFamily pattern to specify/modulate which
 fields are available for ACME resources in various APIs/states (e.g., an
 `Account` in the `"account-create"` message has no "orders" fields).

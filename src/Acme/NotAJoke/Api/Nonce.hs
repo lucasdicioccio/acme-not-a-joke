@@ -7,6 +7,11 @@ requests.
 Most API Calls return a Nonce for the next request.
 Client should re-use these Nonce to avoid overloading the server.
 This module provide helpers to deal with this requirement.
+
+A server can still reject a nonce, e.g. an old one, with a
+@urn:ietf:params:acme:error:badNonce@ error carrying a fresh nonce. The
+@post*@ API calls then sign the request again with this nonce and send it
+again, at most three times, before returning the error.
 -}
 module Acme.NotAJoke.Api.Nonce where
 

@@ -7,6 +7,8 @@
 #
 # Pebble validates every challenge (PEBBLE_VA_ALWAYS_VALID=1), so no DNS
 # record is published: the test checks the client side of the dance.
+# It rejects 5% of the nonces (PEBBLE_WFE_NONCEREJECT, in percents), which the
+# client is expected to retry.
 set -euo pipefail
 
 CONTAINER="${CONTAINER:-podman}"
@@ -25,7 +27,7 @@ trap cleanup EXIT
     -p "127.0.0.1:${PEBBLE_PORT}:14000" \
     -e PEBBLE_VA_ALWAYS_VALID=1 \
     -e PEBBLE_VA_NOSLEEP=1 \
-    -e PEBBLE_WFE_NONCEREJECT="${PEBBLE_WFE_NONCEREJECT:-0}" \
+    -e PEBBLE_WFE_NONCEREJECT="${PEBBLE_WFE_NONCEREJECT:-5}" \
     "ghcr.io/letsencrypt/pebble:${PEBBLE_VERSION}" >/dev/null
 
 # the root of Pebble's own TLS certificate (for localhost)
