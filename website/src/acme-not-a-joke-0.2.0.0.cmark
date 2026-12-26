@@ -48,6 +48,11 @@ in this release. This article goes over each addition briefly; the snippets
 target the Let's Encrypt staging environment and assume a `jwk` account key
 (see the introduction).
 
+*Update, 26 December 2026: with Let's Encrypt, use acme-not-a-joke 0.3 or
+later, and acme-not-a-joke-wai 0.1.0.1 or later for TLS-ALPN-01, rather than
+the versions of this article. See
+[HTTP-01 and TLS-ALPN-01 challenges](/http-01-and-tls-alpn-01.html).*
+
 ## Breaking changes first
 
 ACME errors are now values. `wreq` is replaced with `http-client`, the `post*`
@@ -82,6 +87,9 @@ certificate to that connection only. The core library has
 `acme-not-a-joke-wai` has a `TlsAlpn01Store`, `withTlsAlpn01` to wrap the
 warp-tls settings, and `runAcmeDance_tlsalpn01_wai`. The challenge is
 answered over TLS 1.3 only, the default of warp-tls.
+
+*Update: acme-not-a-joke-wai 0.1.0.0 cannot get a certificate with this
+challenge. Version 0.1.0.1 fixes it.*
 
 With `acme-not-a-joke-warp`, it is two settings:
 
@@ -198,6 +206,9 @@ and
 are the place to start.
 
 ## Getting it
+
+These are the versions of this release. For the ones to use now, see
+[versions needed](/http-01-and-tls-alpn-01.html#versions-needed).
 
 ```cabal
 build-depends:

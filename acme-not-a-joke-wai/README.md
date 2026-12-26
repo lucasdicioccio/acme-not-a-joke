@@ -113,7 +113,8 @@ client, and falls back to the one set with `setCredential`.
 With a TLS-ALPN-01 challenge, the ACME server opens a TLS connection to port
 443 of the domain asking for the `acme-tls/1` protocol (ALPN), and expects a
 self-signed certificate carrying the digest of the key authorization. The
-HTTPS server answers it itself: no HTTP server is needed.
+HTTPS server answers it itself: no HTTP server is needed. Use version 0.1.0.1
+or later of this package: 0.1.0.0 cannot get a certificate with this challenge.
 
 ```hs
 challenges <- newTlsAlpn01Store

@@ -10,7 +10,7 @@ acme-not-a-joke is a Haskell library of primitives to perform ACME certification
 
 The library is incomplete and subject to changes, but the happy path works.
 
-_Update: release 0.2.0.0 covers every item of the lists below; see [what's new in 0.2.0.0](/acme-not-a-joke-0.2.0.0.html ). The snippets of this article are written for 0.2.0.0._
+_Update: release 0.2.0.0 covers every item of the lists below; see [what's new in 0.2.0.0](/acme-not-a-joke-0.2.0.0.html ). The snippets of this article are written for 0.2.0.0, and also compile with 0.3.0.0. With Let's Encrypt, use 0.3 or later: see [versions needed](/http-01-and-tls-alpn-01.html#versions-needed )._
 
 Things the author would like to change, with low appetite:
 
@@ -92,6 +92,8 @@ runAcmeDance_dns01 (AcmeDancer staging_letsencryptv2 jwk (fetchAccount ["mailto:
 ```
 
 `runAcmeDance_dns01` runs the whole exchange with a DNS-01 challenge. The last field of the `AcmeDancer` is a handler called at each step of the dance. `ghciDance` is a handler meant for GHCi: it prints each step, and when the validation proof is known it prints it and waits for you to press ENTER, which leaves you the time to publish the proof in the DNS. Once the certificate is fetched, it stores it at the given path.
+
+A web server can also answer the challenge itself, without touching the DNS: see [HTTP-01 and TLS-ALPN-01 challenges](/http-01-and-tls-alpn-01.html ).
 
 ## Where to go next
 

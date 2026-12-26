@@ -6,8 +6,12 @@ A library of primitives to perform ACME authentication certifications [RFC-8555]
 
 Incomplete and subject to changes. But the happy path will work.
 
-What I'd like to change with low appetite:
-- support more features (e.g., key changes and account deactivation)
+It validates orders with DNS-01, HTTP-01 and TLS-ALPN-01 challenges. As of
+26 December 2026, TLS-ALPN-01 has been seen to work with Let's Encrypt; HTTP-01
+has not been tried with it yet. With Let's Encrypt, use `acme-not-a-joke` 0.3
+or later; TLS-ALPN-01 also needs `acme-not-a-joke-wai` 0.1.0.1 or later. See
+[HTTP-01 and TLS-ALPN-01 challenges](https://lucasdicioccio.github.io/acme-not-a-joke/http-01-and-tls-alpn-01.html)
+for what exactly has been tried.
 
 Errors are returned as values: API calls return an `Either AcmeError a`, where
 an `AcmeError` tells whether the request could not be signed, whether the
@@ -270,7 +274,8 @@ challenge.
 The same package answers TLS-ALPN-01 challenges (RFC-8737) from the HTTPS
 server itself, without port 80: `runAcmeDance_tlsalpn01_wai` with a
 `TlsAlpn01Store`, and `withTlsAlpn01` on the warp-tls settings (see
-`Acme.NotAJoke.Wai.TlsAlpn01`).
+`Acme.NotAJoke.Wai.TlsAlpn01`). This needs `acme-not-a-joke-wai` 0.1.0.1 or
+later: 0.1.0.0 cannot get a certificate with TLS-ALPN-01.
 
 Your program starts the dance (nothing runs in the background) and the only
 incoming request is the one the ACME server sends to port 80. The library
@@ -315,6 +320,9 @@ main =
     (defaultAutoHttps letsencryptv2 ("example.dicioccio.fr" :| []) ["mailto:certmaster@dicioccio.fr"] "state")
     myApplication
 ```
+
+This uses HTTP-01. For TLS-ALPN-01, set `challengeMethod = TlsAlpn01` and
+`serveHttp = False` in the settings.
 
 See [acme-not-a-joke-warp/README.md](acme-not-a-joke-warp/README.md) for what
 runs, what is stored, and when certificates are renewed.

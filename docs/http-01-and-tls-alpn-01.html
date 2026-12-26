@@ -1,0 +1,135 @@
+<!DOCTYPE HTML><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="index, follow"><title>acme-not-a-joke - HTTP-01 and TLS-ALPN-01 challenges</title><link rel="icon" type="image/x-icon" href="/acme-not-a-joke/images/favicon.png"><link rel="canonical" href="https://lucasdicioccio.github.io/acme-not-a-joke/http-01-and-tls-alpn-01.html"><link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://lucasdicioccio.github.io/acme-not-a-joke/atom.xml"><meta name="author" content="Lucas DiCioccio"><meta name="keywords" content="introduction, acme, rfc-8555, rfc-8737, http-01, tls-alpn-01, warp, letsencrypt, haskell"><meta name="description" content="How to get certificates with HTTP-01 or TLS-ALPN-01 challenges from a warp server, which package versions to use, and what has been seen to work so far."><meta name="twitter:card" content="summary"><meta name="twitter:title" content="acme-not-a-joke - HTTP-01 and TLS-ALPN-01 challenges"><meta name="twitter:site" content="@lucasdicioccio"><meta name="twitter:creator" content="@lucasdicioccio"><meta property="twitter:description" content="How to get certificates with HTTP-01 or TLS-ALPN-01 challenges from a warp server, which package versions to use, and what has been seen to work so far."><meta name="type" property="og:type" content="article"><meta name="title" property="og:title" content="acme-not-a-joke - HTTP-01 and TLS-ALPN-01 challenges"><meta property="og:site_name" content="acme-not-a-joke"><meta name="url" property="og:url" content="https://lucasdicioccio.github.io/acme-not-a-joke/http-01-and-tls-alpn-01.html"><meta property="og:description" content="How to get certificates with HTTP-01 or TLS-ALPN-01 challenges from a warp server, which package versions to use, and what has been seen to work so far."><meta name="article:published_time" content="2026-12-26T08:00:00Z"><meta name="article:modified_time" content="2026-12-26T08:00:00Z"><meta name="ks:article_json" content="/acme-not-a-joke/json/http-01-and-tls-alpn-01.cmark.json"><meta name="ks:article_text" content="/acme-not-a-joke/text/http-01-and-tls-alpn-01.cmark.text"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Lucas DiCioccio"},"dateModified":"2026-12-26T08:00:00Z","datePublished":"2026-12-26T08:00:00Z","description":"How to get certificates with HTTP-01 or TLS-ALPN-01 challenges from a warp server, which package versions to use, and what has been seen to work so far.","headline":"HTTP-01 and TLS-ALPN-01 challenges","mainEntityOfPage":{"@id":"https://lucasdicioccio.github.io/acme-not-a-joke/http-01-and-tls-alpn-01.html","@type":"WebPage"},"publisher":{"@type":"Organization","name":"acme-not-a-joke"}}</script><meta name="article:tag" content="introduction"><meta name="article:tag" content="acme"><meta name="article:tag" content="rfc-8555"><meta name="article:tag" content="rfc-8737"><meta name="article:tag" content="http-01"><meta name="article:tag" content="tls-alpn-01"><meta name="article:tag" content="warp"><meta name="article:tag" content="letsencrypt"><meta name="article:tag" content="haskell"><style>@import "/acme-not-a-joke/css/dev.css";@import "/acme-not-a-joke/css/colors.css";@import "/acme-not-a-joke/css/article.css";@import "/acme-not-a-joke/css/navigation.css";</style></head><body><nav id="site-navigation" class="nav"><a href="/acme-not-a-joke/" class="home-link">Home</a><div id="search-box" data-base-path="/acme-not-a-joke"><script type="text/javascript" src="/acme-not-a-joke/js/search-box.js" async></script></div></nav><div class="main"><article><header class="heading"><h1>HTTP-01 and TLS-ALPN-01 challenges</h1><p>On <span>Sat, 26 Dec 2026</span>, by <a href="https://twitter.com/lucasdicioccio">@lucasdicioccio</a>, 659 words, 5 code snippets, 6 links, 0images.</p><div class="topiclist"><div class="topic"><span class="topic-nav topic-prev-link"><a class="topic-nav-link" href="/acme-not-a-joke/introducing-acme-not-a-joke.html">‹</a></span><a class="topic-link" href="/acme-not-a-joke/topics/introduction.html"><span class="topic-name">introduction</span><span class="topic-count">2/2</span></a><span class="topic-nav topic-next-link"><span class="topic-nav-boundary">|</span></span></div></div></header><div class="main-article"><section class="main-section"><h2 id="http-01-and-tls-alpn-01-challenges">HTTP-01 and TLS-ALPN-01 challenges</h2>
+<p>Before it gives you a certificate, an ACME server such as Let’s Encrypt checks
+that you control the domain. A web server can answer that check itself, with
+one of two challenges:</p>
+<ul>
+<li><strong>HTTP-01</strong> (<a href="https://datatracker.ietf.org/doc/html/rfc8555#section-8.3">RFC 8555, section 8.3</a>):
+the ACME server fetches
+<code>http://&lt;domain&gt;/.well-known/acme-challenge/&lt;token&gt;</code>. Port 80 of the domain
+must reach your program.
+</li>
+<li><strong>TLS-ALPN-01</strong> (<a href="https://datatracker.ietf.org/doc/html/rfc8737">RFC 8737</a>):
+the ACME server opens a TLS connection to port 443 of the domain, asking for
+the <code>acme-tls/1</code> protocol. Port 443 must reach your program without anything
+terminating TLS on the way. Port 80 is not needed.
+</li>
+</ul>
+<p>Both are supported. Neither can validate a wildcard name such as
+<code>*.example.org</code>, which needs a DNS-01 challenge.</p>
+<h3 id="what-has-been-tried">What has been tried</h3>
+<p>As of 26 December 2026, TLS-ALPN-01 has been seen to work with Let’s Encrypt.
+HTTP-01 has not been tried with it yet.</p>
+<p><strong>TLS-ALPN-01</strong></p>
+<ul>
+<li><em>Let’s Encrypt staging, published packages.</em> A new site got its certificate
+about 15 seconds after it started, and served it on port 443. It ran
+<a href="https://kitchensink-tech.github.io/">Kitchen-Sink</a> 0.3.0.0 with
+acme-not-a-joke 0.3.0.0, acme-not-a-joke-wai 0.1.0.1 and
+acme-not-a-joke-warp 0.1.0.0.
+</li>
+<li><em>Let’s Encrypt production, earlier patched build.</em> On 23 December 2026, a
+public Kitchen-Sink site got a trusted certificate. That build already had
+the fix released since in acme-not-a-joke-wai 0.1.0.1. The site shares port
+443 with others, behind an nginx that passes connections on by server name
+without decrypting them. On staging, a forced renewal was served about three
+seconds later, without a restart.
+</li>
+<li><em>Local Pebble server.</em> <code>runAcmeDance_tlsalpn01_wai</code> got a certificate from
+<a href="https://github.com/letsencrypt/pebble">Pebble</a> 2.10.3, a test ACME server,
+with its validation enabled.
+</li>
+</ul>
+<p><strong>HTTP-01</strong></p>
+<ul>
+<li>No run against an ACME server is recorded: not Let’s Encrypt, and not Pebble.
+</li>
+<li>The test suite of acme-not-a-joke-wai checks, without an ACME server, that
+the middleware answers the challenge requests, and that answers are added
+and removed at the right steps.
+</li>
+</ul>
+<p>Not checked yet: a production certificate or a renewal with the published
+packages, the renewal of a production certificate, and validation over IPv6.</p>
+<h3 id="versions-needed">Versions needed</h3>
+<ul>
+<li><strong>acme-not-a-joke 0.3 or later</strong>, whatever the challenge. With 0.2.0.0, an
+order on Let’s Encrypt’s staging server failed with
+<code>could not read authorization</code>.
+</li>
+<li><strong>acme-not-a-joke-wai 0.1.0.1 or later</strong> for TLS-ALPN-01. Version 0.1.0.0
+cannot get a certificate with this challenge: it throws an exception before
+answering it. HTTP-01 does not have this bug.
+</li>
+<li><strong>acme-not-a-joke-warp 0.1.0.0</strong>. It still accepts the older versions of the
+other two, so list all three to rule them out:
+</li>
+</ul>
+<div class="code code--highlighted"><div class="sourceCode"><pre class="sourceCode"><code class="sourceCode"><span id="1"><a href="#1" aria-hidden="true" tabindex="-1"></a><span class="dt">build-depends</span>:</span>
+<span id="2"><a href="#2" aria-hidden="true" tabindex="-1"></a>    acme-not-a-joke <span class="op">^&gt;=</span><span class="dv">0.3.0.0</span></span>
+<span id="3"><a href="#3" aria-hidden="true" tabindex="-1"></a>  , acme-not-a-joke-wai <span class="op">^&gt;=</span><span class="dv">0.1.0.1</span></span>
+<span id="4"><a href="#4" aria-hidden="true" tabindex="-1"></a>  , acme-not-a-joke-warp <span class="op">^&gt;=</span><span class="dv">0.1.0.0</span></span></code></pre></div></div><h3 id="automatic-https-with-acme-not-a-joke-warp">Automatic HTTPS with acme-not-a-joke-warp</h3>
+<p><code>runAutoHttps</code> runs your wai application over HTTPS. It gets the certificates,
+stores them on disk and renews them. It uses HTTP-01 unless told otherwise, and
+runs a server on port 80 that answers the challenges and redirects everything
+else to HTTPS:</p>
+<pre><code class="language-hs">{-# LANGUAGE OverloadedStrings #-}
+
+import Acme.NotAJoke.LetsEncrypt (staging_letsencryptv2)
+import Acme.NotAJoke.Warp
+import Data.List.NonEmpty (NonEmpty (..))
+import Network.HTTP.Types (status200)
+import Network.Wai (Application, responseLBS)
+
+settings :: AutoHttps
+settings =
+  defaultAutoHttps
+    staging_letsencryptv2
+    (&quot;example.org&quot; :| [])
+    [&quot;mailto:certmaster@example.org&quot;]
+    &quot;state-staging&quot;
+
+main :: IO ()
+main = runAutoHttps settings application
+
+application :: Application
+application _ respond =
+  respond (responseLBS status200 [] &quot;hello\n&quot;)
+</code></pre>
+<p>For TLS-ALPN-01, change two settings. The HTTPS server then answers the
+challenges, and nothing listens on port 80:</p>
+<pre><code class="language-hs">main =
+  runAutoHttps
+    settings{challengeMethod = TlsAlpn01, serveHttp = False}
+    application
+</code></pre>
+<p>Put your own domain and contact address in place of the <code>example.org</code> ones.
+Browsers do not trust staging certificates. Once staging works, switch to
+<code>letsencryptv2</code> and to another state directory: a stored staging certificate
+would otherwise be kept until its renewal.</p>
+<h3 id="your-own-servers-with-acme-not-a-joke-wai">Your own servers with acme-not-a-joke-wai</h3>
+<p>If you run the servers yourself, <code>acme-not-a-joke-wai</code> has the parts. A
+<code>runAcmeDance_…_wai</code> function goes through the exchange with the ACME server
+and puts the answer in a store, from which your server reads it.</p>
+<p>With HTTP-01 (<code>Acme.NotAJoke.Wai.Http01</code>), wrap the application that listens on
+port 80, outside any redirection to HTTPS. <code>application</code> and <code>dancer</code> (an
+<code>AcmeDancer</code>) are yours:</p>
+<pre><code class="language-hs">challenges &lt;- newChallengeStore
+_ &lt;- forkIO $ run 80 (http01Middleware challenges application)
+runAcmeDance_http01_wai challenges dancer
+</code></pre>
+<p>With TLS-ALPN-01 (<code>Acme.NotAJoke.Wai.TlsAlpn01</code>), wrap the TLS settings of the
+HTTPS server. Keep TLS 1.3 enabled, as it is by default in warp-tls: the
+challenge is only answered over TLS 1.3. The certificate store comes from
+<code>Acme.NotAJoke.Wai.WarpTLS</code>.</p>
+<pre><code class="language-hs">challenges &lt;- newTlsAlpn01Store
+certificates &lt;- newCertificateStore
+let tls = withTlsAlpn01 challenges (liveTlsSettings certificates)
+_ &lt;- forkIO $ runTLS tls (setPort 443 defaultSettings) application
+runAcmeDance_tlsalpn01_wai challenges dancer
+</code></pre>
+<p>The <a href="https://github.com/lucasdicioccio/acme-not-a-joke/tree/main/acme-not-a-joke-wai#readme">README of acme-not-a-joke-wai</a>
+shows how to build the <code>AcmeDancer</code>, and how to store and serve the certificate
+it gets. The
+<a href="https://github.com/lucasdicioccio/acme-not-a-joke/tree/main/acme-not-a-joke-warp#readme">README of acme-not-a-joke-warp</a>
+lists the other settings, the files written and the renewal times.</p>
+</section></div><footer class="footing"><div class="social-links"><a href="https://twitter.com/lucasdicioccio">twitter</a><a rel="me" href="https://fosstodon.org/@lucasdicioccio">mastodon</a><a href="https://github.com/lucasdicioccio">github</a><a href="https://linkedin.com/in/lucasdicioccio">linkedin</a></div></footer></article></div></body></html>
