@@ -1,6 +1,6 @@
 # Revision history for acme-not-a-joke
 
-## 0.3.0.1 -- unreleased
+## 0.3.0.1 -- 2026-12-26
 
 No API change.
 

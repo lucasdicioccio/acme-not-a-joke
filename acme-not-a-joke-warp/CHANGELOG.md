@@ -1,6 +1,6 @@
 # Revision history for acme-not-a-joke-warp
 
-## 0.1.0.1 -- unreleased
+## 0.1.0.1 -- 2026-12-26
 
 No API change.
 
@@ -13,6 +13,11 @@ No API change.
   the type of the problem, not only its detail.
 * Texts of the ACME server are escaped to printable ASCII, on one line, and
   shortened before they are reported.
+* Require acme-not-a-joke-wai 0.1.0.2 (`>= 0.1.0.2 && < 0.2`): earlier versions
+  cannot get a certificate for several names with TLS-ALPN-01 challenges, which
+  matters to an issuer making such orders. A `several-names` test-suite runs
+  them. `acmeTlsAlpn01Issuer` orders one name per certificate.
+* Contains the bounds of 0.1.0.0 revision 3, below.
 
 ## 0.1.0.0 revision 3 -- 2026-12-26
 

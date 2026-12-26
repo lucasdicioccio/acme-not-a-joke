@@ -9,7 +9,8 @@ Incomplete and subject to changes. But the happy path will work.
 It validates orders with DNS-01, HTTP-01 and TLS-ALPN-01 challenges. As of
 26 December 2026, both HTTP-01 and TLS-ALPN-01 have been seen to work with
 Let's Encrypt. With Let's Encrypt, use `acme-not-a-joke` 0.3 or later;
-TLS-ALPN-01 also needs `acme-not-a-joke-wai` 0.1.0.1 or later. See
+TLS-ALPN-01 also needs `acme-not-a-joke-wai` 0.1.0.1 or later (0.1.0.2 for a
+certificate with several names). See
 [HTTP-01 and TLS-ALPN-01 challenges](https://lucasdicioccio.github.io/acme-not-a-joke/http-01-and-tls-alpn-01.html)
 for what exactly has been tried.
 
@@ -22,8 +23,8 @@ network-level failures (no connection, TLS errors) are raised as exceptions (the
 `HttpException` from `http-client`).
 
 A request whose nonce the server rejects (`badNonce`) is sent again with the
-fresh nonce of the error, at most three times, before the error is returned. No
-other error is retried.
+fresh nonce of the error, at most three times, before the error is returned
+(since 0.3.0.1). No other error is retried.
 
 Design-wise, the library uses a TypeFamily pattern to specify/modulate which
 fields are available for ACME resources in various APIs/states (e.g., an
@@ -279,7 +280,8 @@ The same package answers TLS-ALPN-01 challenges (RFC-8737) from the HTTPS
 server itself, without port 80: `runAcmeDance_tlsalpn01_wai` with a
 `TlsAlpn01Store`, and `withTlsAlpn01` on the warp-tls settings (see
 `Acme.NotAJoke.Wai.TlsAlpn01`). This needs `acme-not-a-joke-wai` 0.1.0.1 or
-later: 0.1.0.0 cannot get a certificate with TLS-ALPN-01.
+later: 0.1.0.0 cannot get a certificate with TLS-ALPN-01. An order with several
+names needs 0.1.0.2 or later.
 
 Your program starts the dance (nothing runs in the background) and the only
 incoming request is the one the ACME server sends to port 80. The library

@@ -54,9 +54,8 @@ let cfg = defaultAutoHttps letsencryptv2 ("example.dicioccio.fr" :| []) contacts
 runAutoHttps cfg{challengeMethod = TlsAlpn01, serveHttp = False} application
 ```
 
-This needs `acme-not-a-joke-wai` 0.1.0.1 or later. The bounds
-of this package on Hackage require it, since their revision of 26 December
-2026: run `cabal update` if cabal still picks 0.1.0.0.
+This needs `acme-not-a-joke-wai` 0.1.0.1 or later. The bounds of this package
+require 0.1.0.2, which can also validate an order with several names.
 
 The HTTPS server must then be reachable on port 443 (or behind something
 forwarding port 443 without terminating TLS), and keep its TLS 1.3 support

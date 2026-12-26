@@ -1,6 +1,6 @@
 # Revision history for acme-not-a-joke-wai
 
-## 0.1.0.2 -- unreleased
+## 0.1.0.2 -- 2026-12-26
 
 No API change.
 
@@ -12,6 +12,7 @@ No API change.
   dances, were not affected.
 * A `several-names` test-suite runs dances with several names against a fake
   ACME server, which validates each name with HTTP-01 and TLS-ALPN-01.
+* Contains the bounds of 0.1.0.1 revision 1, below.
 
 ## 0.1.0.1 revision 1 -- 2026-12-26
 
