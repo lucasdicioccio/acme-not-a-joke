@@ -40,6 +40,7 @@ import Acme.NotAJoke.Wai.Http01 (deleteChallenge, insertChallenge)
 import Acme.NotAJoke.Wai.TlsAlpn01 (challengeCredential, deleteTlsAlpn01, insertTlsAlpn01)
 import Acme.NotAJoke.Wai.WarpTLS (lookupCredential)
 import Acme.NotAJoke.Warp
+import qualified Refusals
 
 main :: IO ()
 main = do
@@ -52,6 +53,7 @@ main = do
     redirectsToHttps
     withStateDirectory serversGetTheirCertificate
     withStateDirectory httpsServerAnswersTlsAlpn01
+    withStateDirectory refusalsAreExplained
     putStrLn "ok"
 
 -- | Midnight, some days after the start of the test clock.
@@ -80,6 +82,9 @@ domainsAreChecked = do
     create names = do
         certificates <- newCertificateStore
         fmap (const ()) <$> newCertificateManager (defaultManagerSettings names "unused") (\_ _ -> pure (Left "unused")) certificates
+
+refusalsAreExplained :: FilePath -> IO ()
+refusalsAreExplained path = mapM_ (uncurry check) =<< Refusals.checks path
 
 -- | A clock, an issuer and the events of a manager under test.
 data Harness = Harness

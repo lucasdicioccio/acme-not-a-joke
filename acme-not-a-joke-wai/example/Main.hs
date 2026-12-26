@@ -19,6 +19,7 @@ module Main (main) where
 
 import Control.Concurrent (forkIO, threadDelay)
 import Control.Monad (forever, void)
+import Data.IORef (newIORef, readIORef, writeIORef)
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Text as Text
 import Network.HTTP.Types (status200)
@@ -35,6 +36,7 @@ import Acme.NotAJoke.Api.Certificate (storeCert)
 import Acme.NotAJoke.Api.Endpoint (readProblem)
 import Acme.NotAJoke.Api.Order (OrderIdentifier (..), OrderType (..), createOrder)
 import Acme.NotAJoke.CertManagement (createCSR)
+import Acme.NotAJoke.Client (AcmeAuthorization (fetchAuthorization))
 import Acme.NotAJoke.Dancer (AcmeDancer (..), DanceStep (..))
 import Acme.NotAJoke.KeyManagement (loadOrCreateJWKFile, loadOrCreateRSAKeyPEM)
 import Acme.NotAJoke.LetsEncrypt (staging_letsencryptv2)
@@ -76,13 +78,18 @@ serve domain email dir = do
             -- this program is the ACME client: it starts the dance, which
             -- returns once the certificate is installed (or on failure)
             request <- orDie =<< createCSR key (Text.pack domain :| [])
+            authorizing <- newIORef Nothing
             let handle step = case step of
+                    Authorizing authz -> writeIORef authorizing (Just authz)
                     WaitingForValidation n -> threadDelay (n * 1000000)
                     Done _ cert -> do
                         storeCert certPath cert
                         orDie =<< installCertificate certificates key cert
                         putStrLn ("serving the certificate written at " <> certPath)
-                    InvalidOrder _ -> hPutStrLn stderr "the ACME server could not validate the challenge"
+                    InvalidOrder _ -> do
+                        -- the reason is in the authorization
+                        hPutStrLn stderr "the ACME server could not validate the challenge:"
+                        mapM_ (\authz -> hPutStrLn stderr . show =<< fetchAuthorization authz) =<< readIORef authorizing
                     OtherError err -> hPutStrLn stderr (Text.unpack err)
                     AcmeFailure err -> hPutStrLn stderr (show (readProblem err, err))
                     _ -> pure ()

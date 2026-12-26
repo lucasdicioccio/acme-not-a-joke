@@ -1,3 +1,5 @@
+{-# LANGUAGE DataKinds #-}
+
 {- | Keeps the certificates of a TLS server valid, unattended.
 
 A 'CertificateManager' looks after one certificate per domain name. For each
@@ -77,12 +79,14 @@ import qualified Crypto.PubKey.RSA as RSA
 import Data.ByteString (ByteString)
 import qualified Data.ByteString as ByteString
 import qualified Data.ByteString.Lazy as LByteString
-import Data.Char (isAsciiLower, isDigit)
-import Data.IORef (IORef, atomicModifyIORef', newIORef, readIORef, writeIORef)
+import Data.Char (isAscii, isAsciiLower, isDigit, isPrint, showLitChar)
+import Data.IORef (IORef, atomicModifyIORef', modifyIORef', newIORef, readIORef, writeIORef)
+import qualified Data.List as List
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.List.NonEmpty as NonEmpty
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
+import Data.Maybe (catMaybes, fromMaybe, mapMaybe)
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Data.Time.Calendar (fromGregorian)
@@ -95,10 +99,14 @@ import System.IO (hPutStrLn, stderr)
 import qualified Time.Types as Hourglass
 
 import Acme.NotAJoke.Api.Account (Contact, fetchAccount1)
+import Acme.NotAJoke.Api.Authorization (Authorization, AuthorizationIdentifier (value), readAuthorization)
+import qualified Acme.NotAJoke.Api.Authorization as Authorization (Authorization (challenges, identifier, wildcard))
 import Acme.NotAJoke.Api.Certificate (PEM (..), readPEM)
-import Acme.NotAJoke.Api.Endpoint (AcmeError, BaseUrl, problemDetail, readProblem)
-import Acme.NotAJoke.Api.Order (OrderIdentifier (..), OrderType (..), createOrder)
+import Acme.NotAJoke.Api.Challenge (Challenge (error, status, type_), ChallengeStatus (..), ChallengeType (..))
+import Acme.NotAJoke.Api.Endpoint (AcmeError, BaseUrl, Problem, problemDetail, problemType, readProblem)
+import Acme.NotAJoke.Api.Order (Order (error), OrderIdentifier (..), OrderInspected, OrderType (..), createOrder, readOrderInspected)
 import Acme.NotAJoke.CertManagement (createCSR, decodeCertificateChain)
+import Acme.NotAJoke.Client (AcmeAuthorization (fetchAuthorization))
 import Acme.NotAJoke.Dancer (AcmeDancer (..), DanceStep (..))
 import Acme.NotAJoke.KeyManagement (encodeRSAKeyPEM, genRSAKey4096, loadOrCreateJWKFile, loadRSAKeyPEM)
 import Acme.NotAJoke.Wai.Http01 (ChallengeStore, runAcmeDance_http01_wai)
@@ -472,6 +480,11 @@ The challenges are served from the store by
 of the domain and reachable by the ACME server.
 
 Each call is a whole ACME dance, with a new CSR built in memory.
+
+When the ACME server refuses the challenge, the error says why: the name, the
+type of the challenge, and the type and detail of the problem the server
+reports. Text of the server is escaped to printable ASCII and shortened, so
+that it is safe to log. The same goes for 'acmeTlsAlpn01Issuer'.
 -}
 acmeIssuer :: AcmeSettings -> ChallengeStore -> Issuer
 acmeIssuer acme challenges = acmeIssuerWith (runAcmeDance_http01_wai challenges) acme
@@ -496,15 +509,18 @@ acmeIssuerWith dance acme domain key = runExceptT $ do
     accountKey <- ExceptT $ loadOrCreateJWKFile acme.accountKeyPath
     request <- ExceptT $ createCSR key (domain :| [])
     result <- liftIO $ newIORef (Left "the ACME dance stopped without a certificate")
+    authorizing <- liftIO $ newIORef []
     let handle step =
             case step of
+                Authorizing authz -> modifyIORef' authorizing (authz :)
                 WaitingForValidation n
                     | n >= acme.maxPolls -> writeIORef result (Left "the order still is pending") >> throwIO PollingTimeout
                     | otherwise -> threadDelay (acme.pollDelay n)
                 Done _ cert -> writeIORef result (Right (pemBytes (readPEM cert)))
-                InvalidOrder _ -> writeIORef result (Left "the ACME server could not validate the challenge")
+                InvalidOrder o ->
+                    writeIORef result . Left =<< explainInvalidOrder domain o . reverse =<< readIORef authorizing
                 OtherError err -> writeIORef result (Left (Text.unpack err))
-                AcmeFailure err -> writeIORef result (Left (showAcmeError err))
+                AcmeFailure err -> writeIORef result (Left (showAcmeError domain err))
                 _ -> pure ()
     let dancer =
             AcmeDancer
@@ -527,8 +543,85 @@ data PollingTimeout = PollingTimeout
 
 instance Exception PollingTimeout
 
-showAcmeError :: AcmeError -> String
-showAcmeError err =
-    case problemDetail =<< readProblem err of
-        Just detail -> "the ACME server rejected a request: " <> Text.unpack detail
-        Nothing -> show err
+{- | Why an order is invalid: the reason is in the challenge the server
+refused, which has to be fetched, or in the order itself when something else
+failed (e.g., the finalization).
+-}
+explainInvalidOrder :: Domain -> OrderInspected -> [AcmeAuthorization] -> IO String
+explainInvalidOrder domain inspected authorizations = do
+    fetched <- traverse refusals authorizations
+    pure $ case (concat [reasons | Right reasons <- fetched], orderProblem, [err | Left err <- fetched]) of
+        (reasons@(_ : _), _, _) -> List.intercalate "; " (take 3 reasons)
+        ([], Just problem, _) -> "the ACME server could not complete the order for " <> Text.unpack domain <> ": " <> showProblem problem
+        ([], Nothing, err : _) -> notValidated domain <> ", and its reason could not be fetched: " <> printable 500 (Text.pack err)
+        ([], Nothing, []) -> notValidated domain <> ", and gave no reason"
+  where
+    orderProblem :: Maybe Problem
+    orderProblem = (.error) =<< readOrderInspected inspected
+
+    -- the network may fail here, which must not hide that the order is invalid
+    refusals :: AcmeAuthorization -> IO (Either String [String])
+    refusals authz = guarded $ do
+        fetched <- authz.fetchAuthorization
+        pure $ case fetched of
+            Left err -> Left (showAcmeError domain err)
+            Right rsp -> maybe (Left "could not read the authorization") (Right . challengeRefusals) (readAuthorization rsp)
+
+-- | The challenges of an authorization that the server refused, and why.
+challengeRefusals :: Authorization "authorization-inspected" -> [String]
+challengeRefusals authz = mapMaybe refusal authz.challenges
+  where
+    refusal :: Challenge "challenge-unspecified" -> Maybe String
+    refusal challenge
+        | challenge.status == ChallengeInvalid = describe challenge.type_ <$> challenge.error
+        | otherwise = Nothing
+
+    describe :: ChallengeType -> Problem -> String
+    describe kind problem = notValidated name <> " (" <> showChallengeType kind <> "): " <> showProblem problem
+
+    name :: Text
+    name = (if authz.wildcard == Just True then "*." else "") <> authz.identifier.value
+
+notValidated :: Domain -> String
+notValidated name = "the ACME server could not validate the challenge for " <> printable 253 name
+
+showChallengeType :: ChallengeType -> String
+showChallengeType kind =
+    case kind of
+        ChallengeDNS01 -> "dns-01"
+        ChallengeHTTP01 -> "http-01"
+        ChallengeTLSALPN01 -> "tls-alpn-01"
+        ChallengeUnspec other -> printable 50 other
+
+-- | The type and detail of a problem, as far as the server gives them.
+showProblem :: Problem -> String
+showProblem = fromMaybe "no detail given" . describeProblem
+
+describeProblem :: Problem -> Maybe String
+describeProblem problem =
+    case catMaybes [printable 100 <$> problemType problem, printable 500 <$> problemDetail problem] of
+        [] -> Nothing
+        parts -> Just (List.intercalate ": " parts)
+
+{- | Makes a text of the server safe to log: one line of printable ASCII
+(other characters are escaped as in Haskell strings), of a limited length.
+
+The text is not to be trusted: the detail of a problem can quote the page
+found in place of the challenge.
+-}
+printable :: Int -> Text -> String
+printable limit txt =
+    case splitAt limit (concatMap escape (Text.unpack txt)) of
+        (whole, []) -> whole
+        (start, _) -> start <> "..."
+  where
+    escape :: Char -> String
+    escape c
+        | isAscii c && isPrint c = [c]
+        | otherwise = showLitChar c ""
+
+showAcmeError :: Domain -> AcmeError -> String
+showAcmeError domain err =
+    case describeProblem =<< readProblem err of
+        Just reason -> "the ACME server rejected a request for " <> Text.unpack domain <> ": " <> reason
+        Nothing -> printable 2000 (Text.pack (show err))
