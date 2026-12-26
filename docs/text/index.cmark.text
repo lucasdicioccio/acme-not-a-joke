@@ -10,7 +10,7 @@ A Haskell library of primitives to perform ACME certifications ([RFC 8555](https
 
 The package is named `acme-not-a-joke` because `acme-` packages on Hackage typically are "joke" packages. This one is not.
 
-**New: acme-not-a-joke 0.2.0.0 is on Hackage**, together with the first releases of `acme-not-a-joke-wai` and `acme-not-a-joke-warp` (automatic HTTPS for warp). It adds TLS-ALPN-01 challenges (certificates without port 80), wildcard and multi-name certificates over DNS-01, certificate revocation, account key rollover and deactivation, and EC/EdDSA account keys. Read [what's new in 0.2.0.0](/acme-not-a-joke-0.2.0.0.html ).
+**New: TLS-ALPN-01 challenges work with Let's Encrypt**: a warp server gets its certificate without port 80. This was seen on the staging server with `acme-not-a-joke` 0.3.0.0 and `acme-not-a-joke-wai` 0.1.0.1, now on Hackage; use these versions or later. HTTP-01 is supported too, but has not been tried with Let's Encrypt yet. Read [how to use both, and what has been tried](/http-01-and-tls-alpn-01.html ).
 
 ```hs
 import Acme.NotAJoke.Api.Account
@@ -33,9 +33,9 @@ The library is subject to changes, but it covers the life of a certificate: crea
 
 Three packages, on Hackage:
 
-- [`acme-not-a-joke` 0.2.0.0](https://hackage.haskell.org/package/acme-not-a-joke-0.2.0.0 ): the ACME client;
+- [`acme-not-a-joke` 0.3.0.0](https://hackage.haskell.org/package/acme-not-a-joke-0.3.0.0 ): the ACME client;
 
-- [`acme-not-a-joke-wai` 0.1.0.0](https://hackage.haskell.org/package/acme-not-a-joke-wai-0.1.0.0 ): HTTP-01 and TLS-ALPN-01 challenges, and live certificates, for wai and warp-tls;
+- [`acme-not-a-joke-wai` 0.1.0.1](https://hackage.haskell.org/package/acme-not-a-joke-wai-0.1.0.1 ): HTTP-01 and TLS-ALPN-01 challenges, and live certificates, for wai and warp-tls;
 
 - [`acme-not-a-joke-warp` 0.1.0.0](https://hackage.haskell.org/package/acme-not-a-joke-warp-0.1.0.0 ): automatic HTTPS for warp, with issuance, storage and renewal.
 
@@ -43,6 +43,8 @@ Three packages, on Hackage:
 The code is on GitHub at [`lucasdicioccio/acme-not-a-joke`](https://github.com/lucasdicioccio/acme-not-a-joke ).
 
 ## Explore
+
+- [**HTTP-01 and TLS-ALPN-01 challenges**](/http-01-and-tls-alpn-01.html ): how to get certificates from a warp server, which versions to use, and what has been seen to work so far.
 
 - [**What's new in acme-not-a-joke 0.2.0.0**](/acme-not-a-joke-0.2.0.0.html ): the release, feature by feature, with the breaking changes and a snippet for each addition.
 

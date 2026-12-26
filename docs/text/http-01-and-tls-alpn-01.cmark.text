@@ -1,0 +1,109 @@
+# HTTP-01 and TLS-ALPN-01 challenges
+
+Before it gives you a certificate, an ACME server such as Let's Encrypt checks that you control the domain. A web server can answer that check itself, with one of two challenges:
+
+- **HTTP-01** ([RFC 8555, section 8.3](https://datatracker.ietf.org/doc/html/rfc8555#section-8.3 )): the ACME server fetches `http://<domain>/.well-known/acme-challenge/<token>`. Port 80 of the domain must reach your program.
+
+- **TLS-ALPN-01** ([RFC 8737](https://datatracker.ietf.org/doc/html/rfc8737 )): the ACME server opens a TLS connection to port 443 of the domain, asking for the `acme-tls/1` protocol. Port 443 must reach your program without anything terminating TLS on the way. Port 80 is not needed.
+
+
+Both are supported. Neither can validate a wildcard name such as `*.example.org`, which needs a DNS-01 challenge.
+
+## What has been tried
+
+As of 26 December 2026, TLS-ALPN-01 has been seen to work with Let's Encrypt. HTTP-01 has not been tried with it yet.
+
+**TLS-ALPN-01**
+
+- _Let's Encrypt staging, published packages._ A new site got its certificate about 15 seconds after it started, and served it on port 443. It ran [Kitchen-Sink](https://kitchensink-tech.github.io/ ) 0.3.0.0 with acme-not-a-joke 0.3.0.0, acme-not-a-joke-wai 0.1.0.1 and acme-not-a-joke-warp 0.1.0.0.
+
+- _Let's Encrypt production, earlier patched build._ On 23 December 2026, a public Kitchen-Sink site got a trusted certificate. That build already had the fix released since in acme-not-a-joke-wai 0.1.0.1. The site shares port 443 with others, behind an nginx that passes connections on by server name without decrypting them. On staging, a forced renewal was served about three seconds later, without a restart.
+
+- _Local Pebble server._ `runAcmeDance_tlsalpn01_wai` got a certificate from [Pebble](https://github.com/letsencrypt/pebble ) 2.10.3, a test ACME server, with its validation enabled.
+
+
+**HTTP-01**
+
+- No run against an ACME server is recorded: not Let's Encrypt, and not Pebble.
+
+- The test suite of acme-not-a-joke-wai checks, without an ACME server, that the middleware answers the challenge requests, and that answers are added and removed at the right steps.
+
+
+Not checked yet: a production certificate or a renewal with the published packages, the renewal of a production certificate, and validation over IPv6.
+
+## Versions needed
+
+- **acme-not-a-joke 0.3 or later**, whatever the challenge. With 0.2.0.0, an order on Let's Encrypt's staging server failed with `could not read authorization`.
+
+- **acme-not-a-joke-wai 0.1.0.1 or later** for TLS-ALPN-01. Version 0.1.0.0 cannot get a certificate with this challenge: it throws an exception before answering it. HTTP-01 does not have this bug.
+
+- **acme-not-a-joke-warp 0.1.0.0**. Its bounds, revised on Hackage on 26 December 2026, require these versions of the other two. If cabal still picks older ones, your package index is out of date: run `cabal update`.
+
+
+If you use acme-not-a-joke-wai without acme-not-a-joke-warp, ask for `acme-not-a-joke-wai ^>=0.1.0.1` in your `build-depends`: 0.1.0.0 is still on Hackage.
+
+## Automatic HTTPS with acme-not-a-joke-warp
+
+`runAutoHttps` runs your wai application over HTTPS. It gets the certificates, stores them on disk and renews them. It uses HTTP-01 unless told otherwise, and runs a server on port 80 that answers the challenges and redirects everything else to HTTPS:
+
+```hs
+{-# LANGUAGE OverloadedStrings #-}
+
+import Acme.NotAJoke.LetsEncrypt (staging_letsencryptv2)
+import Acme.NotAJoke.Warp
+import Data.List.NonEmpty (NonEmpty (..))
+import Network.HTTP.Types (status200)
+import Network.Wai (Application, responseLBS)
+
+settings :: AutoHttps
+settings =
+  defaultAutoHttps
+    staging_letsencryptv2
+    ("example.org" :| [])
+    ["mailto:certmaster@example.org"]
+    "state-staging"
+
+main :: IO ()
+main = runAutoHttps settings application
+
+application :: Application
+application _ respond =
+  respond (responseLBS status200 [] "hello\n")
+```
+
+For TLS-ALPN-01, change two settings. The HTTPS server then answers the challenges, and nothing listens on port 80:
+
+```hs
+main =
+  runAutoHttps
+    settings{challengeMethod = TlsAlpn01, serveHttp = False}
+    application
+```
+
+Put your own domain and contact address in place of the `example.org` ones. Browsers do not trust staging certificates. Once staging works, switch to `letsencryptv2` and to another state directory: a stored staging certificate would otherwise be kept until its renewal.
+
+## Your own servers with acme-not-a-joke-wai
+
+If you run the servers yourself, `acme-not-a-joke-wai` has the parts. A `runAcmeDance_…_wai` function goes through the exchange with the ACME server and puts the answer in a store, from which your server reads it.
+
+With HTTP-01 (`Acme.NotAJoke.Wai.Http01`), wrap the application that listens on port 80, outside any redirection to HTTPS. `application` and `dancer` (an `AcmeDancer`) are yours:
+
+```hs
+challenges <- newChallengeStore
+_ <- forkIO $ run 80 (http01Middleware challenges application)
+runAcmeDance_http01_wai challenges dancer
+```
+
+With TLS-ALPN-01 (`Acme.NotAJoke.Wai.TlsAlpn01`), wrap the TLS settings of the HTTPS server. Keep TLS 1.3 enabled, as it is by default in warp-tls: the challenge is only answered over TLS 1.3. The certificate store comes from `Acme.NotAJoke.Wai.WarpTLS`.
+
+```hs
+challenges <- newTlsAlpn01Store
+certificates <- newCertificateStore
+let tls = withTlsAlpn01 challenges (liveTlsSettings certificates)
+_ <- forkIO $ runTLS tls (setPort 443 defaultSettings) application
+runAcmeDance_tlsalpn01_wai challenges dancer
+```
+
+The [README of acme-not-a-joke-wai](https://github.com/lucasdicioccio/acme-not-a-joke/tree/main/acme-not-a-joke-wai#readme ) shows how to build the `AcmeDancer`, and how to store and serve the certificate it gets. The [README of acme-not-a-joke-warp](https://github.com/lucasdicioccio/acme-not-a-joke/tree/main/acme-not-a-joke-warp#readme ) lists the other settings, the files written and the renewal times.
+
+

@@ -1,4 +1,139 @@
-<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title type="text">acme-not-a-joke</title><id>https://lucasdicioccio.github.io/acme-not-a-joke/atom.xml</id><updated>2026-10-03T08:00:00Z</updated><entry><id>https://lucasdicioccio.github.io/acme-not-a-joke/acme-not-a-joke-0.2.0.0.html</id><title type="text">What's new in acme-not-a-joke 0.2.0.0</title><updated>2026-10-23T08:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;h2 id="whats-new-in-acme-not-a-joke-0200"&gt;What’s new in acme-not-a-joke 0.2.0.0&lt;/h2&gt;
+<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title type="text">acme-not-a-joke</title><id>https://lucasdicioccio.github.io/acme-not-a-joke/atom.xml</id><updated>2026-12-26T08:00:00Z</updated><entry><id>https://lucasdicioccio.github.io/acme-not-a-joke/http-01-and-tls-alpn-01.html</id><title type="text">HTTP-01 and TLS-ALPN-01 challenges</title><updated>2026-12-26T08:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;h2 id="http-01-and-tls-alpn-01-challenges"&gt;HTTP-01 and TLS-ALPN-01 challenges&lt;/h2&gt;
+&lt;p&gt;Before it gives you a certificate, an ACME server such as Let’s Encrypt checks
+that you control the domain. A web server can answer that check itself, with
+one of two challenges:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;HTTP-01&lt;/strong&gt; (&lt;a href="https://datatracker.ietf.org/doc/html/rfc8555#section-8.3"&gt;RFC 8555, section 8.3&lt;/a&gt;):
+the ACME server fetches
+&lt;code&gt;http://&amp;lt;domain&amp;gt;/.well-known/acme-challenge/&amp;lt;token&amp;gt;&lt;/code&gt;. Port 80 of the domain
+must reach your program.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;TLS-ALPN-01&lt;/strong&gt; (&lt;a href="https://datatracker.ietf.org/doc/html/rfc8737"&gt;RFC 8737&lt;/a&gt;):
+the ACME server opens a TLS connection to port 443 of the domain, asking for
+the &lt;code&gt;acme-tls/1&lt;/code&gt; protocol. Port 443 must reach your program without anything
+terminating TLS on the way. Port 80 is not needed.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Both are supported. Neither can validate a wildcard name such as
+&lt;code&gt;*.example.org&lt;/code&gt;, which needs a DNS-01 challenge.&lt;/p&gt;
+&lt;h3 id="what-has-been-tried"&gt;What has been tried&lt;/h3&gt;
+&lt;p&gt;As of 26 December 2026, TLS-ALPN-01 has been seen to work with Let’s Encrypt.
+HTTP-01 has not been tried with it yet.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;TLS-ALPN-01&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;em&gt;Let’s Encrypt staging, published packages.&lt;/em&gt; A new site got its certificate
+about 15 seconds after it started, and served it on port 443. It ran
+&lt;a href="https://kitchensink-tech.github.io/"&gt;Kitchen-Sink&lt;/a&gt; 0.3.0.0 with
+acme-not-a-joke 0.3.0.0, acme-not-a-joke-wai 0.1.0.1 and
+acme-not-a-joke-warp 0.1.0.0.
+&lt;/li&gt;
+&lt;li&gt;&lt;em&gt;Let’s Encrypt production, earlier patched build.&lt;/em&gt; On 23 December 2026, a
+public Kitchen-Sink site got a trusted certificate. That build already had
+the fix released since in acme-not-a-joke-wai 0.1.0.1. The site shares port
+443 with others, behind an nginx that passes connections on by server name
+without decrypting them. On staging, a forced renewal was served about three
+seconds later, without a restart.
+&lt;/li&gt;
+&lt;li&gt;&lt;em&gt;Local Pebble server.&lt;/em&gt; &lt;code&gt;runAcmeDance_tlsalpn01_wai&lt;/code&gt; got a certificate from
+&lt;a href="https://github.com/letsencrypt/pebble"&gt;Pebble&lt;/a&gt; 2.10.3, a test ACME server,
+with its validation enabled.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;HTTP-01&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;No run against an ACME server is recorded: not Let’s Encrypt, and not Pebble.
+&lt;/li&gt;
+&lt;li&gt;The test suite of acme-not-a-joke-wai checks, without an ACME server, that
+the middleware answers the challenge requests, and that answers are added
+and removed at the right steps.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Not checked yet: a production certificate or a renewal with the published
+packages, the renewal of a production certificate, and validation over IPv6.&lt;/p&gt;
+&lt;h3 id="versions-needed"&gt;Versions needed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;acme-not-a-joke 0.3 or later&lt;/strong&gt;, whatever the challenge. With 0.2.0.0, an
+order on Let’s Encrypt’s staging server failed with
+&lt;code&gt;could not read authorization&lt;/code&gt;.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;acme-not-a-joke-wai 0.1.0.1 or later&lt;/strong&gt; for TLS-ALPN-01. Version 0.1.0.0
+cannot get a certificate with this challenge: it throws an exception before
+answering it. HTTP-01 does not have this bug.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;acme-not-a-joke-warp 0.1.0.0&lt;/strong&gt;. Its bounds, revised on Hackage on
+26 December 2026, require these versions of the other two. If cabal still
+picks older ones, your package index is out of date: run &lt;code&gt;cabal update&lt;/code&gt;.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;If you use acme-not-a-joke-wai without acme-not-a-joke-warp, ask for
+&lt;code&gt;acme-not-a-joke-wai ^&amp;gt;=0.1.0.1&lt;/code&gt; in your &lt;code&gt;build-depends&lt;/code&gt;: 0.1.0.0 is still on
+Hackage.&lt;/p&gt;
+&lt;h3 id="automatic-https-with-acme-not-a-joke-warp"&gt;Automatic HTTPS with acme-not-a-joke-warp&lt;/h3&gt;
+&lt;p&gt;&lt;code&gt;runAutoHttps&lt;/code&gt; runs your wai application over HTTPS. It gets the certificates,
+stores them on disk and renews them. It uses HTTP-01 unless told otherwise, and
+runs a server on port 80 that answers the challenges and redirects everything
+else to HTTPS:&lt;/p&gt;
+&lt;pre&gt;&lt;code class="language-hs"&gt;{-# LANGUAGE OverloadedStrings #-}
+
+import Acme.NotAJoke.LetsEncrypt (staging_letsencryptv2)
+import Acme.NotAJoke.Warp
+import Data.List.NonEmpty (NonEmpty (..))
+import Network.HTTP.Types (status200)
+import Network.Wai (Application, responseLBS)
+
+settings :: AutoHttps
+settings =
+  defaultAutoHttps
+    staging_letsencryptv2
+    (&amp;quot;example.org&amp;quot; :| [])
+    [&amp;quot;mailto:certmaster@example.org&amp;quot;]
+    &amp;quot;state-staging&amp;quot;
+
+main :: IO ()
+main = runAutoHttps settings application
+
+application :: Application
+application _ respond =
+  respond (responseLBS status200 [] &amp;quot;hello\n&amp;quot;)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;For TLS-ALPN-01, change two settings. The HTTPS server then answers the
+challenges, and nothing listens on port 80:&lt;/p&gt;
+&lt;pre&gt;&lt;code class="language-hs"&gt;main =
+  runAutoHttps
+    settings{challengeMethod = TlsAlpn01, serveHttp = False}
+    application
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Put your own domain and contact address in place of the &lt;code&gt;example.org&lt;/code&gt; ones.
+Browsers do not trust staging certificates. Once staging works, switch to
+&lt;code&gt;letsencryptv2&lt;/code&gt; and to another state directory: a stored staging certificate
+would otherwise be kept until its renewal.&lt;/p&gt;
+&lt;h3 id="your-own-servers-with-acme-not-a-joke-wai"&gt;Your own servers with acme-not-a-joke-wai&lt;/h3&gt;
+&lt;p&gt;If you run the servers yourself, &lt;code&gt;acme-not-a-joke-wai&lt;/code&gt; has the parts. A
+&lt;code&gt;runAcmeDance_…_wai&lt;/code&gt; function goes through the exchange with the ACME server
+and puts the answer in a store, from which your server reads it.&lt;/p&gt;
+&lt;p&gt;With HTTP-01 (&lt;code&gt;Acme.NotAJoke.Wai.Http01&lt;/code&gt;), wrap the application that listens on
+port 80, outside any redirection to HTTPS. &lt;code&gt;application&lt;/code&gt; and &lt;code&gt;dancer&lt;/code&gt; (an
+&lt;code&gt;AcmeDancer&lt;/code&gt;) are yours:&lt;/p&gt;
+&lt;pre&gt;&lt;code class="language-hs"&gt;challenges &amp;lt;- newChallengeStore
+_ &amp;lt;- forkIO $ run 80 (http01Middleware challenges application)
+runAcmeDance_http01_wai challenges dancer
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;With TLS-ALPN-01 (&lt;code&gt;Acme.NotAJoke.Wai.TlsAlpn01&lt;/code&gt;), wrap the TLS settings of the
+HTTPS server. Keep TLS 1.3 enabled, as it is by default in warp-tls: the
+challenge is only answered over TLS 1.3. The certificate store comes from
+&lt;code&gt;Acme.NotAJoke.Wai.WarpTLS&lt;/code&gt;.&lt;/p&gt;
+&lt;pre&gt;&lt;code class="language-hs"&gt;challenges &amp;lt;- newTlsAlpn01Store
+certificates &amp;lt;- newCertificateStore
+let tls = withTlsAlpn01 challenges (liveTlsSettings certificates)
+_ &amp;lt;- forkIO $ runTLS tls (setPort 443 defaultSettings) application
+runAcmeDance_tlsalpn01_wai challenges dancer
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The &lt;a href="https://github.com/lucasdicioccio/acme-not-a-joke/tree/main/acme-not-a-joke-wai#readme"&gt;README of acme-not-a-joke-wai&lt;/a&gt;
+shows how to build the &lt;code&gt;AcmeDancer&lt;/code&gt;, and how to store and serve the certificate
+it gets. The
+&lt;a href="https://github.com/lucasdicioccio/acme-not-a-joke/tree/main/acme-not-a-joke-warp#readme"&gt;README of acme-not-a-joke-warp&lt;/a&gt;
+lists the other settings, the files written and the renewal times.&lt;/p&gt;
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://lucasdicioccio.github.io/acme-not-a-joke/http-01-and-tls-alpn-01.html" rel="alternate"/><summary type="text">How to get certificates with HTTP-01 or TLS-ALPN-01 challenges from a warp server, which package versions to use, and what has been seen to work so far.</summary></entry><entry><id>https://lucasdicioccio.github.io/acme-not-a-joke/acme-not-a-joke-0.2.0.0.html</id><title type="text">What's new in acme-not-a-joke 0.2.0.0</title><updated>2026-10-23T08:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;h2 id="whats-new-in-acme-not-a-joke-0200"&gt;What’s new in acme-not-a-joke 0.2.0.0&lt;/h2&gt;
 &lt;p&gt;Three packages were published on Hackage on 2026-10-23:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;a href="https://hackage.haskell.org/package/acme-not-a-joke-0.2.0.0"&gt;&lt;code&gt;acme-not-a-joke&lt;/code&gt; 0.2.0.0&lt;/a&gt;,
@@ -20,6 +155,10 @@ RS256, &lt;code&gt;keyChange&lt;/code&gt;, account deactivation, getting rid of 
 in this release. This article goes over each addition briefly; the snippets
 target the Let’s Encrypt staging environment and assume a &lt;code&gt;jwk&lt;/code&gt; account key
 (see the introduction).&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Update, 26 December 2026: with Let’s Encrypt, use acme-not-a-joke 0.3 or
+later, and acme-not-a-joke-wai 0.1.0.1 or later for TLS-ALPN-01, rather than
+the versions of this article. See
+&lt;a href="/acme-not-a-joke/http-01-and-tls-alpn-01.html"&gt;HTTP-01 and TLS-ALPN-01 challenges&lt;/a&gt;.&lt;/em&gt;&lt;/p&gt;
 &lt;h3 id="breaking-changes-first"&gt;Breaking changes first&lt;/h3&gt;
 &lt;p&gt;ACME errors are now values. &lt;code&gt;wreq&lt;/code&gt; is replaced with &lt;code&gt;http-client&lt;/code&gt;, the &lt;code&gt;post*&lt;/code&gt;
 calls, &lt;code&gt;getNonce&lt;/code&gt; and &lt;code&gt;fetchDirectory&lt;/code&gt; return an &lt;code&gt;Either AcmeError a&lt;/code&gt; where
@@ -48,6 +187,8 @@ certificate to that connection only. The core library has
 &lt;code&gt;acme-not-a-joke-wai&lt;/code&gt; has a &lt;code&gt;TlsAlpn01Store&lt;/code&gt;, &lt;code&gt;withTlsAlpn01&lt;/code&gt; to wrap the
 warp-tls settings, and &lt;code&gt;runAcmeDance_tlsalpn01_wai&lt;/code&gt;. The challenge is
 answered over TLS 1.3 only, the default of warp-tls.&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Update: acme-not-a-joke-wai 0.1.0.0 cannot get a certificate with this
+challenge. Version 0.1.0.1 fixes it.&lt;/em&gt;&lt;/p&gt;
 &lt;p&gt;With &lt;code&gt;acme-not-a-joke-warp&lt;/code&gt;, it is two settings:&lt;/p&gt;
 &lt;pre&gt;&lt;code class="language-hs"&gt;import Acme.NotAJoke.LetsEncrypt (letsencryptv2)
 import Acme.NotAJoke.Warp
@@ -136,6 +277,9 @@ and
 &lt;a href="https://github.com/lucasdicioccio/acme-not-a-joke/tree/main/acme-not-a-joke-warp"&gt;acme-not-a-joke-warp&lt;/a&gt;
 are the place to start.&lt;/p&gt;
 &lt;h3 id="getting-it"&gt;Getting it&lt;/h3&gt;
+&lt;p&gt;These are the versions of this release. They no longer resolve together, as
+acme-not-a-joke-warp now requires acme-not-a-joke 0.3. For the ones to use now,
+see &lt;a href="/acme-not-a-joke/http-01-and-tls-alpn-01.html#versions-needed"&gt;versions needed&lt;/a&gt;.&lt;/p&gt;
 &lt;div class="code code--highlighted"&gt;&lt;div class="sourceCode"&gt;&lt;pre class="sourceCode"&gt;&lt;code class="sourceCode"&gt;&lt;span id="1"&gt;&lt;a href="#1" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="dt"&gt;build-depends&lt;/span&gt;:&lt;/span&gt;
 &lt;span id="2"&gt;&lt;a href="#2" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;    acme-not-a-joke &lt;span class="op"&gt;^&amp;gt;=&lt;/span&gt;&lt;span class="dv"&gt;0.2.0.0&lt;/span&gt;&lt;/span&gt;
 &lt;span id="3"&gt;&lt;a href="#3" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  , acme-not-a-joke-warp &lt;span class="op"&gt;^&amp;gt;=&lt;/span&gt;&lt;span class="dv"&gt;0.1.0.0&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;p&gt;The packages are on Hackage
@@ -158,7 +302,9 @@ is not the marker of a joke here.&lt;/p&gt;
 &lt;p&gt;The library is incomplete and subject to changes, but the happy path works.&lt;/p&gt;
 &lt;p&gt;&lt;em&gt;Update: release 0.2.0.0 covers every item of the lists below; see
 &lt;a href="/acme-not-a-joke/acme-not-a-joke-0.2.0.0.html"&gt;what’s new in 0.2.0.0&lt;/a&gt;. The snippets of this
-article are written for 0.2.0.0.&lt;/em&gt;&lt;/p&gt;
+article are written for 0.2.0.0, and also compile with 0.3.0.0. With Let’s
+Encrypt, use 0.3 or later: see
+&lt;a href="/acme-not-a-joke/http-01-and-tls-alpn-01.html#versions-needed"&gt;versions needed&lt;/a&gt;.&lt;/em&gt;&lt;/p&gt;
 &lt;p&gt;Things the author would like to change, with low appetite:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;support more features (especially, revocations);
@@ -243,6 +389,8 @@ dance. &lt;code&gt;ghciDance&lt;/code&gt; is a handler meant for GHCi: it prints
 when the validation proof is known it prints it and waits for you to press
 ENTER, which leaves you the time to publish the proof in the DNS. Once the
 certificate is fetched, it stores it at the given path.&lt;/p&gt;
+&lt;p&gt;A web server can also answer the challenge itself, without touching the DNS:
+see &lt;a href="/acme-not-a-joke/http-01-and-tls-alpn-01.html"&gt;HTTP-01 and TLS-ALPN-01 challenges&lt;/a&gt;.&lt;/p&gt;
 &lt;h3 id="where-to-go-next"&gt;Where to go next&lt;/h3&gt;
 &lt;p&gt;The code and its README are on GitHub at
 &lt;a href="https://github.com/lucasdicioccio/acme-not-a-joke"&gt;&lt;code&gt;lucasdicioccio/acme-not-a-joke&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;

@@ -54,6 +54,10 @@ let cfg = defaultAutoHttps letsencryptv2 ("example.dicioccio.fr" :| []) contacts
 runAutoHttps cfg{challengeMethod = TlsAlpn01, serveHttp = False} application
 ```
 
+This needs `acme-not-a-joke-wai` 0.1.0.1 or later. The bounds
+of this package on Hackage require it, since their revision of 26 December
+2026: run `cabal update` if cabal still picks 0.1.0.0.
+
 The HTTPS server must then be reachable on port 443 (or behind something
 forwarding port 443 without terminating TLS), and keep its TLS 1.3 support
 (the default of warp-tls): the challenge is answered over TLS 1.3 only.
