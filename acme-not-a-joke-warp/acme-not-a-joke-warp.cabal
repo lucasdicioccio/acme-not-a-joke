@@ -105,3 +105,35 @@ test-suite certificate-manager
       tls,
       wai,
       warp,
+
+test-suite several-names
+    type: exitcode-stdio-1.0
+    hs-source-dirs: test
+    main-is: SeveralNames.hs
+    other-modules: FakeAcme
+    ghc-options: -Wall -threaded
+    default-language: Haskell2010
+    default-extensions: OverloadedStrings OverloadedRecordDot
+    build-depends:
+      acme-not-a-joke,
+      acme-not-a-joke-wai,
+      acme-not-a-joke-warp,
+      aeson,
+      async,
+      base,
+      bytestring,
+      crypton,
+      crypton-asn1-encoding,
+      crypton-asn1-types,
+      crypton-x509,
+      directory,
+      filepath,
+      http-client,
+      http-types,
+      jose,
+      network,
+      text,
+      time,
+      tls,
+      wai,
+      warp,

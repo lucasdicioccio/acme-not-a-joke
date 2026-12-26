@@ -76,7 +76,7 @@ import Network.Wai.Handler.WarpTLS (TLSSettings, tlsServerHooks)
 import qualified Acme.NotAJoke.Api.Authorization as Authorization
 import Acme.NotAJoke.Api.Validation (KeyAuthorization (..))
 import Acme.NotAJoke.CertManagement (acmeTLSALPNProtocol, createTLSALPN01Certificate)
-import Acme.NotAJoke.Client (PrepareStep (..))
+import Acme.NotAJoke.Client (AcmeAuthorization (authIdentifier), PrepareStep (..))
 import Acme.NotAJoke.Dancer (AcmeDancer (..), DanceStep (..), runAcmeDance_tlsalpn01)
 import Acme.NotAJoke.KeyManagement (genRSAKey)
 
@@ -204,7 +204,8 @@ challengeCredential key name keyAuth = do
 The challenge certificate (for the identifier of the authorization, with a new
 RSA-2048 key) is added to the store before the 'handleStep' of the dancer sees
 the 'Validation' step, and is removed when the dance is over (whether the
-dance succeeds, fails, or throws an exception).
+dance succeeds, fails, or throws an exception). An order with several names has
+one challenge certificate per name, all served until the dance is over.
 
 Throws an 'IOError' when the challenge certificate cannot be created (e.g., the
 authorization of the ACME server has no identifier).
@@ -224,8 +225,10 @@ use with 'runAcmeDance_tlsalpn01' or with a custom matcher.
 The challenge certificate is added to the store before the wrapped handler sees
 the 'Validation' step, and is removed after the wrapped handler has seen the
 last step of the dance ('Done', 'InvalidOrder', 'OtherError' or
-'AcmeFailure'). The server name comes from the authorization, in the
-'GotAuthorization' step.
+'AcmeFailure'). The server name comes from the authorization given in the
+'Authorizing' step right before each 'Validation' step, so an order can have
+several names. (Without an 'Authorizing' step, it comes from the last
+'GotAuthorization' step, which is right for an order with a single name only.)
 
 The certificate is not removed if the dance throws an exception, see
 'runAcmeDance_tlsalpn01_wai' for a variant handling exceptions.
@@ -237,7 +240,7 @@ tlsAlpn01Steps store handler = do
 
 data StepState = StepState
     { identifier :: IORef (Maybe HostName)
-    -- ^ the name of the authorization
+    -- ^ the name of the authorization the next 'Validation' step is for
     , served :: IORef [HostName]
     -- ^ the names added to the store
     }
@@ -253,6 +256,11 @@ serveSteps store st handler step =
             let name = Text.unpack . Authorization.value . Authorization.identifier <$> Authorization.readAuthorization authz
             writeIORef st.identifier name
             handler step
+        Authorizing authz -> do
+            -- all authorizations of an order are fetched before the first
+            -- validation: only this step tells which one a validation is for
+            writeIORef st.identifier (Just (Text.unpack (Authorization.value authz.authIdentifier)))
+            handler step
         Validation (_, keyAuth, _) -> do
             known <- readIORef st.identifier
             name <- maybe (throwIO (userError "tls-alpn-01: no identifier in the authorization")) pure known
@@ -266,7 +274,6 @@ serveSteps store st handler step =
         InvalidOrder _ -> final
         OtherError _ -> final
         AcmeFailure _ -> final
-        Authorizing _ -> handler step
         WaitingForValidation _ -> handler step
         OrderIsFinalized _ -> handler step
         ValidOrder _ -> handler step

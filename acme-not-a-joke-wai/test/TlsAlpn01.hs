@@ -27,10 +27,11 @@ import System.Exit (exitFailure)
 import Time.Types (Date (..), DateTime (..), Month (..), TimeOfDay (..))
 
 import Acme.NotAJoke.Api.Authorization (AuthorizationInspected (..))
+import qualified Acme.NotAJoke.Api.Authorization as Authorization
 import Acme.NotAJoke.Api.Challenge (Token (..))
 import Acme.NotAJoke.Api.Validation (KeyAuthorization (..), sha256digest)
 import Acme.NotAJoke.CertManagement (acmeIdentifierDigest, acmeIdentifierOID, acmeTLSALPNProtocol)
-import Acme.NotAJoke.Client (PrepareStep (..))
+import Acme.NotAJoke.Client (AcmeAuthorization (..), PrepareStep (..))
 import Acme.NotAJoke.Dancer (DanceStep (..))
 import Acme.NotAJoke.KeyManagement (genRSAKey)
 import Acme.NotAJoke.Wai.TlsAlpn01
@@ -135,7 +136,7 @@ stepName step =
         AcmeFailure _ -> StepAcmeFailure
         Done _ _ -> StepDone
 
-{- | A step for each name. The step handler only reads the authorization and
+{- | A step for each name. The step handler only reads the authorizations and
 the validation: the other steps carry a value which fails when it is read.
 -}
 exampleStep :: AuthorizationInspected -> StepName -> DanceStep
@@ -147,7 +148,7 @@ exampleStep authz name =
         PrepareGotAccount -> Prepare (GotAccount unread)
         PrepareGotOrder -> Prepare (GotOrder unread)
         PrepareGotAuthorization -> Prepare (GotAuthorization authz)
-        StepAuthorizing -> Authorizing unread
+        StepAuthorizing -> Authorizing authorizing
         StepValidation -> Validation (Token "token", keyAuth, sha256digest keyAuth)
         StepWaitingForValidation -> WaitingForValidation 0
         StepOrderIsFinalized -> OrderIsFinalized unread
@@ -157,6 +158,18 @@ exampleStep authz name =
         StepAcmeFailure -> AcmeFailure unread
         StepDone -> Done unread unread
   where
+    authorizing :: AcmeAuthorization
+    authorizing =
+        AcmeAuthorization
+            { authorizationUrl = unread
+            , authIdentifier = maybe unread Authorization.identifier (Authorization.readAuthorization authz)
+            , authWildcard = unread
+            , proof = unread
+            , fetchAuthorization = unread
+            , replyChallenge = unread
+            , pollChallenge = unread
+            }
+
     unread :: a
     unread = error ("the step handler reads the value of " <> show name)
 

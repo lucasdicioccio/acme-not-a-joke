@@ -1,5 +1,18 @@
 # Revision history for acme-not-a-joke-wai
 
+## 0.1.0.2 -- unreleased
+
+No API change.
+
+* Fix TLS-ALPN-01 dances for an order with several names, which never got a
+  certificate: the step handler of `Acme.NotAJoke.Wai.TlsAlpn01`
+  (`runAcmeDance_tlsalpn01_wai` and `tlsAlpn01Steps`) made every challenge
+  certificate for the name of the last authorization of the order, so that the
+  validation of the other names failed. Orders with one name, and HTTP-01
+  dances, were not affected.
+* A `several-names` test-suite runs dances with several names against a fake
+  ACME server, which validates each name with HTTP-01 and TLS-ALPN-01.
+
 ## 0.1.0.1 revision 1 -- 2026-12-26
 
 Bounds only, no code change: a Hackage metadata revision of acme-not-a-joke-wai-0.1.0.1.

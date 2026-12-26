@@ -186,8 +186,8 @@ only accepts an existing account.
 - HTTP-01 and TLS-ALPN-01 cannot validate wildcard identifiers: these need
   DNS-01.
 - TLS-ALPN-01 challenges are answered over TLS 1.3 only.
-- The dance validates the first authorization of an order only: one
-  certificate per name, rather than one certificate for several names.
+- An order can have several names, for one certificate. With TLS-ALPN-01 this
+  needs acme-not-a-joke-wai 0.1.0.2 or later.
 - No renewal scheduling, no rate-limit handling: failures are reported to
   `handleStep` (`InvalidOrder`, `OtherError`, `AcmeFailure`) and the dance
   stops. The
