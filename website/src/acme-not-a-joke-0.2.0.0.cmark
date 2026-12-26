@@ -207,8 +207,9 @@ are the place to start.
 
 ## Getting it
 
-These are the versions of this release. For the ones to use now, see
-[versions needed](/http-01-and-tls-alpn-01.html#versions-needed).
+These are the versions of this release. They no longer resolve together, as
+acme-not-a-joke-warp now requires acme-not-a-joke 0.3. For the ones to use now,
+see [versions needed](/http-01-and-tls-alpn-01.html#versions-needed).
 
 ```cabal
 build-depends:

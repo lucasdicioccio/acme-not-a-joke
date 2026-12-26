@@ -60,14 +60,15 @@ order on Let’s Encrypt’s staging server failed with
 cannot get a certificate with this challenge: it throws an exception before
 answering it. HTTP-01 does not have this bug.
 &lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;acme-not-a-joke-warp 0.1.0.0&lt;/strong&gt;. It still accepts the older versions of the
-other two, so list all three to rule them out:
+&lt;li&gt;&lt;strong&gt;acme-not-a-joke-warp 0.1.0.0&lt;/strong&gt;. Its bounds, revised on Hackage on
+26 December 2026, require these versions of the other two. If cabal still
+picks older ones, your package index is out of date: run &lt;code&gt;cabal update&lt;/code&gt;.
 &lt;/li&gt;
 &lt;/ul&gt;
-&lt;div class="code code--highlighted"&gt;&lt;div class="sourceCode"&gt;&lt;pre class="sourceCode"&gt;&lt;code class="sourceCode"&gt;&lt;span id="1"&gt;&lt;a href="#1" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="dt"&gt;build-depends&lt;/span&gt;:&lt;/span&gt;
-&lt;span id="2"&gt;&lt;a href="#2" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;    acme-not-a-joke &lt;span class="op"&gt;^&amp;gt;=&lt;/span&gt;&lt;span class="dv"&gt;0.3.0.0&lt;/span&gt;&lt;/span&gt;
-&lt;span id="3"&gt;&lt;a href="#3" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  , acme-not-a-joke-wai &lt;span class="op"&gt;^&amp;gt;=&lt;/span&gt;&lt;span class="dv"&gt;0.1.0.1&lt;/span&gt;&lt;/span&gt;
-&lt;span id="4"&gt;&lt;a href="#4" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  , acme-not-a-joke-warp &lt;span class="op"&gt;^&amp;gt;=&lt;/span&gt;&lt;span class="dv"&gt;0.1.0.0&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;h3 id="automatic-https-with-acme-not-a-joke-warp"&gt;Automatic HTTPS with acme-not-a-joke-warp&lt;/h3&gt;
+&lt;p&gt;If you use acme-not-a-joke-wai without acme-not-a-joke-warp, ask for
+&lt;code&gt;acme-not-a-joke-wai ^&amp;gt;=0.1.0.1&lt;/code&gt; in your &lt;code&gt;build-depends&lt;/code&gt;: 0.1.0.0 is still on
+Hackage.&lt;/p&gt;
+&lt;h3 id="automatic-https-with-acme-not-a-joke-warp"&gt;Automatic HTTPS with acme-not-a-joke-warp&lt;/h3&gt;
 &lt;p&gt;&lt;code&gt;runAutoHttps&lt;/code&gt; runs your wai application over HTTPS. It gets the certificates,
 stores them on disk and renews them. It uses HTTP-01 unless told otherwise, and
 runs a server on port 80 that answers the challenges and redirects everything

@@ -37,15 +37,10 @@ Not checked yet: a production certificate or a renewal with the published packag
 
 - **acme-not-a-joke-wai 0.1.0.1 or later** for TLS-ALPN-01. Version 0.1.0.0 cannot get a certificate with this challenge: it throws an exception before answering it. HTTP-01 does not have this bug.
 
-- **acme-not-a-joke-warp 0.1.0.0**. It still accepts the older versions of the other two, so list all three to rule them out:
+- **acme-not-a-joke-warp 0.1.0.0**. Its bounds, revised on Hackage on 26 December 2026, require these versions of the other two. If cabal still picks older ones, your package index is out of date: run `cabal update`.
 
 
-```cabal
-build-depends:
-    acme-not-a-joke ^>=0.3.0.0
-  , acme-not-a-joke-wai ^>=0.1.0.1
-  , acme-not-a-joke-warp ^>=0.1.0.0
-```
+If you use acme-not-a-joke-wai without acme-not-a-joke-warp, ask for `acme-not-a-joke-wai ^>=0.1.0.1` in your `build-depends`: 0.1.0.0 is still on Hackage.
 
 ## Automatic HTTPS with acme-not-a-joke-warp
 

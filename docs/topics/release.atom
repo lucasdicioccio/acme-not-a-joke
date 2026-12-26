@@ -142,8 +142,9 @@ and
 &lt;a href="https://github.com/lucasdicioccio/acme-not-a-joke/tree/main/acme-not-a-joke-warp"&gt;acme-not-a-joke-warp&lt;/a&gt;
 are the place to start.&lt;/p&gt;
 &lt;h3 id="getting-it"&gt;Getting it&lt;/h3&gt;
-&lt;p&gt;These are the versions of this release. For the ones to use now, see
-&lt;a href="/acme-not-a-joke/http-01-and-tls-alpn-01.html#versions-needed"&gt;versions needed&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;These are the versions of this release. They no longer resolve together, as
+acme-not-a-joke-warp now requires acme-not-a-joke 0.3. For the ones to use now,
+see &lt;a href="/acme-not-a-joke/http-01-and-tls-alpn-01.html#versions-needed"&gt;versions needed&lt;/a&gt;.&lt;/p&gt;
 &lt;div class="code code--highlighted"&gt;&lt;div class="sourceCode"&gt;&lt;pre class="sourceCode"&gt;&lt;code class="sourceCode"&gt;&lt;span id="1"&gt;&lt;a href="#1" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="dt"&gt;build-depends&lt;/span&gt;:&lt;/span&gt;
 &lt;span id="2"&gt;&lt;a href="#2" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;    acme-not-a-joke &lt;span class="op"&gt;^&amp;gt;=&lt;/span&gt;&lt;span class="dv"&gt;0.2.0.0&lt;/span&gt;&lt;/span&gt;
 &lt;span id="3"&gt;&lt;a href="#3" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  , acme-not-a-joke-warp &lt;span class="op"&gt;^&amp;gt;=&lt;/span&gt;&lt;span class="dv"&gt;0.1.0.0&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;p&gt;The packages are on Hackage
