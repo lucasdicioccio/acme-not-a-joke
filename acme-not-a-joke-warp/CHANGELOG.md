@@ -1,5 +1,14 @@
 # Revision history for acme-not-a-joke-warp
 
+## 0.1.0.0 revision 3 -- 2026-12-26
+
+Bounds only, no code change: a Hackage metadata revision of acme-not-a-joke-warp-0.1.0.0.
+
+* Require acme-not-a-joke 0.3 (`>= 0.3 && < 0.4`): with 0.2.0.0, an order on
+  Let's Encrypt staging failed.
+* Require acme-not-a-joke-wai 0.1.0.1 (`>= 0.1.0.1 && < 0.2`): 0.1.0.0 cannot
+  get a certificate with TLS-ALPN-01 challenges.
+
 ## 0.1.0.0 revision 1 -- unreleased
 
 Bounds only, no code change: a Hackage metadata revision of acme-not-a-joke-warp-0.1.0.0.

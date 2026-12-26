@@ -42,7 +42,7 @@ library
       Acme.NotAJoke.Wai.TlsAlpn01
       Acme.NotAJoke.Wai.WarpTLS
     build-depends:
-      acme-not-a-joke >= 0.2 && < 0.4,
+      acme-not-a-joke >= 0.3 && < 0.4,
       base >= 4.19.1 && < 5,
       bytestring >= 0.12.1 && < 0.13,
       containers >= 0.6.8 && < 0.8,
