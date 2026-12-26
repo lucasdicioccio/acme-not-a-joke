@@ -32,6 +32,7 @@ import Acme.NotAJoke.Api.CSR (Base64DER (..))
 import Acme.NotAJoke.Api.Endpoint
 import Acme.NotAJoke.Api.JWS
 import Acme.NotAJoke.Api.Nonce
+import Acme.NotAJoke.Internal.BadNonce (retryBadNonce)
 
 {- | Revocation reasons, from the CRLReason of RFC-5280 section 5.3.1.
 
@@ -103,7 +104,7 @@ newtype CertificateRevoked = CertificateRevoked Response
 the KID of the account.
 -}
 postRevokeCertificate :: JWS.JWK -> KID -> Endpoint "revokeCert" -> Nonce -> Revocation -> IO (Either AcmeError CertificateRevoked)
-postRevokeCertificate jwk kid ep nonce rev =
+postRevokeCertificate jwk kid ep nonce0 rev = retryBadNonce nonce0 $ \nonce ->
     sendRevocation ep =<< kidSign jwk ep kid nonce (serializeRevocation rev)
 
 {- | Revokes a certificate, signing the request with the key of the
@@ -113,7 +114,7 @@ No account is needed: the JWS carries the public key, which the server
 compares with the one of the certificate.
 -}
 postRevokeCertificateWithCertKey :: JWS.JWK -> Endpoint "revokeCert" -> Nonce -> Revocation -> IO (Either AcmeError CertificateRevoked)
-postRevokeCertificateWithCertKey certJwk ep nonce rev =
+postRevokeCertificateWithCertKey certJwk ep nonce0 rev = retryBadNonce nonce0 $ \nonce ->
     sendRevocation ep =<< jwkSign certJwk ep nonce (serializeRevocation rev)
 
 sendRevocation :: Endpoint "revokeCert" -> Either JWS.Error (JWS.FlattenedJWS AcmeHeader) -> IO (Either AcmeError CertificateRevoked)

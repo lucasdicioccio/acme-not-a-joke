@@ -23,6 +23,7 @@ import qualified Crypto.JOSE.JWS as JWS
 import Acme.NotAJoke.Api.Endpoint
 import Acme.NotAJoke.Api.JWS
 import Acme.NotAJoke.Api.Nonce
+import Acme.NotAJoke.Internal.BadNonce (retryBadNonce)
 
 {- | Protected header of the inner JWS of a key change: like an 'AcmeHeader'
 with a @jwk@ (the new key) but without a nonce.
@@ -138,7 +139,7 @@ postKeyChange ::
     Endpoint "keyChange" ->
     Nonce ->
     IO (Either AcmeError KeyChanged)
-postKeyChange oldJwk newJwk kid ep nonce = do
+postKeyChange oldJwk newJwk kid ep nonce0 = retryBadNonce nonce0 $ \nonce -> do
     ebody <- keyChangeSign oldJwk newJwk kid ep nonce
     case ebody of
         Right body -> do

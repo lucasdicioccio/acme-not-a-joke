@@ -1,5 +1,18 @@
 # Revision history for acme-not-a-joke
 
+## 0.3.0.1 -- unreleased
+
+No API change.
+
+* A request whose nonce is rejected by the ACME server (a `badNonce` error) is
+  signed again with the fresh nonce of the error, and sent again, at most three
+  times (RFC-8555 section 6.5). It used to fail right away, and the whole dance
+  with it. This applies to every signed request, i.e. to all the `post*` API
+  calls and what is built on them. When the last retry is rejected as well, its
+  error is returned as before. Other errors are never retried.
+* A `bad-nonce` test-suite checks this against a fake ACME server, and
+  `scripts/pebble-test.sh` lets Pebble reject 5% of the nonces (its default).
+
 ## 0.3.0.0 -- 2026-12-13
 
 Works with Pebble 2.10.3, without a shim. The directory changes break the API

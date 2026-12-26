@@ -32,6 +32,7 @@ import Acme.NotAJoke.Api.Endpoint
 import Acme.NotAJoke.Api.Field
 import Acme.NotAJoke.Api.JWS
 import Acme.NotAJoke.Api.Nonce
+import Acme.NotAJoke.Internal.BadNonce (retryBadNonce)
 
 -- | The contact-field of an account (something like `mailto:certmaster@example.com`)
 type Contact = Text
@@ -107,7 +108,7 @@ readKID (AccountCreated rsp) = KID . Encoding.decodeUtf8 <$> responseHeader "loc
 
 -- | Fetches or create an account (a single API call).
 postCreateAccount :: JWS.JWK -> Endpoint "newAccount" -> Nonce -> Account "account-create" -> IO (Either AcmeError AccountCreated)
-postCreateAccount jwk ep nonce acc = do
+postCreateAccount jwk ep nonce0 acc = retryBadNonce nonce0 $ \nonce -> do
     ebody <- (jwkSign jwk ep nonce $ encode $ serialized)
     case ebody of
         Right body -> do
@@ -124,7 +125,7 @@ postCreateAccount jwk ep nonce acc = do
 
 -- | Only fetches an account (i.e., does not create the account if missing).
 postFetchAccount :: JWS.JWK -> Endpoint "newAccount" -> Nonce -> Account "account-fetch" -> IO (Either AcmeError AccountCreated)
-postFetchAccount jwk ep nonce acc = do
+postFetchAccount jwk ep nonce0 acc = retryBadNonce nonce0 $ \nonce -> do
     ebody <- (jwkSign jwk ep nonce $ encode $ serialized)
     case ebody of
         Right body -> do
@@ -157,7 +158,7 @@ good: the server rejects every later request signed with its key (and
 'postFetchAccount' no longer finds it).
 -}
 postDeactivateAccount :: JWS.JWK -> KID -> Nonce -> IO (Either AcmeError AccountDeactivationResponse)
-postDeactivateAccount jwk kid@(KID accountUrl) nonce = do
+postDeactivateAccount jwk kid@(KID accountUrl) nonce0 = retryBadNonce nonce0 $ \nonce -> do
     ebody <- (kidSign jwk ep kid nonce $ encode deactivateAccountPayload)
     case ebody of
         Right body -> do
