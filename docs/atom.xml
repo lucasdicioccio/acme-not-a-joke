@@ -29,14 +29,15 @@ challenge path, &lt;code&gt;/.well-known/acme-challenge/&lt;/code&gt;.
 &lt;/li&gt;
 &lt;li&gt;&lt;em&gt;Let’s Encrypt production, same packages.&lt;/em&gt; On 26 December 2026, the same
 program behind the same nginx got one trusted certificate, in 17 seconds.
-The program is &lt;a href="https://github.com/lucasdicioccio/salmon/pull/494"&gt;on GitHub&lt;/a&gt;.
+The program is &lt;a href="https://github.com/lucasdicioccio/salmon/tree/master/experiments/acme-http01"&gt;on GitHub&lt;/a&gt;.
 &lt;/li&gt;
 &lt;li&gt;&lt;em&gt;Let’s Encrypt staging, Kitchen-Sink.&lt;/em&gt; A build of the main branch of
-&lt;a href="https://kitchensink-tech.github.io/"&gt;Kitchen-Sink&lt;/a&gt;, run with &lt;code&gt;--acmeChallenge http-01&lt;/code&gt;, got a first
-certificate, then a forced renewal that it served without a restart. It has
-not been tried in production. Kitchen-Sink 0.3.0.0 does not have this option;
-&lt;a href="https://github.com/kitchensink-tech/kitchensink/pull/68"&gt;0.4.0.0&lt;/a&gt; is the
-release meant to add it.
+&lt;a href="https://kitchensink-tech.github.io/"&gt;Kitchen-Sink&lt;/a&gt;, made before its 0.4.0.0
+release and run with &lt;code&gt;--acmeChallenge http-01&lt;/code&gt;, got a first certificate, then
+a forced renewal that it served without a restart. It has not been tried in
+production. The option is in
+&lt;a href="https://hackage.haskell.org/package/kitchen-sink-0.4.0.0"&gt;Kitchen-Sink 0.4.0.0&lt;/a&gt;,
+on Hackage; 0.3.0.0 does not have it.
 &lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;&lt;strong&gt;TLS-ALPN-01&lt;/strong&gt;&lt;/p&gt;
@@ -58,21 +59,32 @@ seconds later, without a restart.
 with its validation enabled.
 &lt;/li&gt;
 &lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;Several names in one certificate&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;em&gt;Local Pebble server.&lt;/em&gt; Orders with three names got their certificates from
+Pebble 2.10.3, with its validation enabled, with HTTP-01 and with
+TLS-ALPN-01. TLS-ALPN-01 needs the fix released in acme-not-a-joke-wai
+0.1.0.2. This has not been tried with Let’s Encrypt.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The Let’s Encrypt results above are from the versions they name, not from the
+patch releases that came after them.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Not tested&lt;/strong&gt;&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;With either challenge: validation over IPv6, and the renewal of a production
-certificate.
+&lt;li&gt;With either challenge: validation over IPv6, the renewal of a production
+certificate, and several names in one certificate with Let’s Encrypt.
 &lt;/li&gt;
-&lt;li&gt;With HTTP-01: a closed port 80, several names in one certificate, and a
-renewal that comes due by itself. The renewals above were forced.
+&lt;li&gt;With HTTP-01: a closed port 80, and a renewal that comes due by itself. The
+renewals above were forced.
 &lt;/li&gt;
 &lt;li&gt;With TLS-ALPN-01: a production certificate or a renewal with the published
 packages.
 &lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;If Let’s Encrypt refuses the answer to a challenge, the log of
-acme-not-a-joke-warp 0.1.0.0 only says that the server could not validate the
-challenge. It does not give Let’s Encrypt’s reason.&lt;/p&gt;
+&lt;p&gt;If the ACME server refuses the answer to a challenge, the log of
+acme-not-a-joke-warp 0.1.0.1 or later gives the server’s reason. This was tried
+against Pebble, not against Let’s Encrypt. With 0.1.0.0, the log only says that
+the server could not validate the challenge.&lt;/p&gt;
 &lt;h3 id="versions-needed"&gt;Versions needed&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;acme-not-a-joke 0.3 or later&lt;/strong&gt;, whatever the challenge. With 0.2.0.0, an
@@ -81,15 +93,16 @@ order on Let’s Encrypt’s staging server failed with
 &lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;acme-not-a-joke-wai 0.1.0.1 or later&lt;/strong&gt; for TLS-ALPN-01. Version 0.1.0.0
 cannot get a certificate with this challenge: it throws an exception before
-answering it. HTTP-01 does not have this bug.
+answering it. HTTP-01 does not have this bug. For several names in one
+certificate with TLS-ALPN-01, use 0.1.0.2 or later.
 &lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;acme-not-a-joke-warp 0.1.0.0&lt;/strong&gt;. Its bounds, revised on Hackage on
-26 December 2026, require these versions of the other two. If cabal still
-picks older ones, your package index is out of date: run &lt;code&gt;cabal update&lt;/code&gt;.
+&lt;li&gt;&lt;strong&gt;acme-not-a-joke-warp 0.1.0.1&lt;/strong&gt;, the newest. It requires acme-not-a-joke 0.3
+or later and acme-not-a-joke-wai 0.1.0.2 or later. If cabal picks older
+versions, your package index may be out of date: run &lt;code&gt;cabal update&lt;/code&gt;.
 &lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;If you use acme-not-a-joke-wai without acme-not-a-joke-warp, ask for
-&lt;code&gt;acme-not-a-joke-wai ^&amp;gt;=0.1.0.1&lt;/code&gt; in your &lt;code&gt;build-depends&lt;/code&gt;: 0.1.0.0 is still on
+&lt;code&gt;acme-not-a-joke-wai ^&amp;gt;=0.1.0.2&lt;/code&gt; in your &lt;code&gt;build-depends&lt;/code&gt;: 0.1.0.0 is still on
 Hackage.&lt;/p&gt;
 &lt;h3 id="automatic-https-with-acme-not-a-joke-warp"&gt;Automatic HTTPS with acme-not-a-joke-warp&lt;/h3&gt;
 &lt;p&gt;&lt;code&gt;runAutoHttps&lt;/code&gt; runs your wai application over HTTPS. It gets the certificates,

@@ -33,11 +33,11 @@ The library is subject to changes, but it covers the life of a certificate: crea
 
 Three packages, on Hackage:
 
-- [`acme-not-a-joke` 0.3.0.0](https://hackage.haskell.org/package/acme-not-a-joke-0.3.0.0 ): the ACME client;
+- [`acme-not-a-joke` 0.3.0.1](https://hackage.haskell.org/package/acme-not-a-joke-0.3.0.1 ): the ACME client;
 
-- [`acme-not-a-joke-wai` 0.1.0.1](https://hackage.haskell.org/package/acme-not-a-joke-wai-0.1.0.1 ): HTTP-01 and TLS-ALPN-01 challenges, and live certificates, for wai and warp-tls;
+- [`acme-not-a-joke-wai` 0.1.0.2](https://hackage.haskell.org/package/acme-not-a-joke-wai-0.1.0.2 ): HTTP-01 and TLS-ALPN-01 challenges, and live certificates, for wai and warp-tls;
 
-- [`acme-not-a-joke-warp` 0.1.0.0](https://hackage.haskell.org/package/acme-not-a-joke-warp-0.1.0.0 ): automatic HTTPS for warp, with issuance, storage and renewal.
+- [`acme-not-a-joke-warp` 0.1.0.1](https://hackage.haskell.org/package/acme-not-a-joke-warp-0.1.0.1 ): automatic HTTPS for warp, with issuance, storage and renewal.
 
 
 The code is on GitHub at [`lucasdicioccio/acme-not-a-joke`](https://github.com/lucasdicioccio/acme-not-a-joke ).

@@ -5,19 +5,20 @@ HTTP-01 and TLS-ALPN-01 (usage, versions, what has been tried): https://lucasdic
 Introduction: https://lucasdicioccio.github.io/acme-not-a-joke/introducing-acme-not-a-joke.html
 What's new in 0.2.0.0: https://lucasdicioccio.github.io/acme-not-a-joke/acme-not-a-joke-0.2.0.0.html
 
-Latest releases: acme-not-a-joke 0.3.0.0, acme-not-a-joke-wai 0.1.0.1, acme-not-a-joke-warp 0.1.0.0.
+Latest releases: acme-not-a-joke 0.3.0.1, acme-not-a-joke-wai 0.1.0.2, acme-not-a-joke-warp 0.1.0.1.
 With Let's Encrypt, use acme-not-a-joke 0.3 or later; TLS-ALPN-01 also needs acme-not-a-joke-wai 0.1.0.1 or later.
-As of 2026-12-26, with these releases, HTTP-01 has got certificates from Let's Encrypt staging and production, and TLS-ALPN-01 from staging.
-Capabilities: DNS-01, HTTP-01 and TLS-ALPN-01 (RFC 8737) challenges; wildcard and multi-name orders over DNS-01;
+As of 2026-12-26, with acme-not-a-joke 0.3.0.0, -wai 0.1.0.1 and -warp 0.1.0.0, HTTP-01 has got certificates from Let's Encrypt staging and production, and TLS-ALPN-01 from staging.
+Several names in one certificate with TLS-ALPN-01 needs acme-not-a-joke-wai 0.1.0.2 or later; tried against Pebble, not Let's Encrypt.
+Capabilities: DNS-01, HTTP-01 and TLS-ALPN-01 (RFC 8737) challenges; wildcard orders over DNS-01; multi-name orders;
 certificate revocation; account key rollover (keyChange); account deactivation; JWS with RS256, ES256/384/512 or EdDSA;
 errors as values (Either AcmeError); automatic HTTPS for warp (acme-not-a-joke-warp).
 
 Canonical sources, on GitHub:
 - Repository: https://github.com/lucasdicioccio/acme-not-a-joke
 - Changelog: https://github.com/lucasdicioccio/acme-not-a-joke/blob/main/CHANGELOG.md
-- Hackage: https://hackage.haskell.org/package/acme-not-a-joke-0.3.0.0
-- Hackage: https://hackage.haskell.org/package/acme-not-a-joke-wai-0.1.0.1
-- Hackage: https://hackage.haskell.org/package/acme-not-a-joke-warp-0.1.0.0
+- Hackage: https://hackage.haskell.org/package/acme-not-a-joke-0.3.0.1
+- Hackage: https://hackage.haskell.org/package/acme-not-a-joke-wai-0.1.0.2
+- Hackage: https://hackage.haskell.org/package/acme-not-a-joke-warp-0.1.0.1
 
 Every article on this site is also served as plain text, at
 https://lucasdicioccio.github.io/acme-not-a-joke/text/<page>.cmark.text
