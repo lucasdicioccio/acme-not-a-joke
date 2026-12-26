@@ -7,9 +7,9 @@ A library of primitives to perform ACME authentication certifications [RFC-8555]
 Incomplete and subject to changes. But the happy path will work.
 
 It validates orders with DNS-01, HTTP-01 and TLS-ALPN-01 challenges. As of
-26 December 2026, TLS-ALPN-01 has been seen to work with Let's Encrypt; HTTP-01
-has not been tried with it yet. With Let's Encrypt, use `acme-not-a-joke` 0.3
-or later; TLS-ALPN-01 also needs `acme-not-a-joke-wai` 0.1.0.1 or later. See
+26 December 2026, both HTTP-01 and TLS-ALPN-01 have been seen to work with
+Let's Encrypt. With Let's Encrypt, use `acme-not-a-joke` 0.3 or later;
+TLS-ALPN-01 also needs `acme-not-a-joke-wai` 0.1.0.1 or later. See
 [HTTP-01 and TLS-ALPN-01 challenges](https://lucasdicioccio.github.io/acme-not-a-joke/http-01-and-tls-alpn-01.html)
 for what exactly has been tried.
 

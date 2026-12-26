@@ -11,25 +11,36 @@ Both are supported. Neither can validate a wildcard name such as `*.example.org`
 
 ## What has been tried
 
-As of 26 December 2026, TLS-ALPN-01 has been seen to work with Let's Encrypt. HTTP-01 has not been tried with it yet.
+As of 26 December 2026, both challenges have been seen to work with Let's Encrypt.
+
+**HTTP-01**
+
+- _Let's Encrypt staging, published packages._ A program using `runAutoHttps` got a first certificate, then renewed it when forced to. It ran with acme-not-a-joke 0.3.0.0, acme-not-a-joke-wai 0.1.0.1 and acme-not-a-joke-warp 0.1.0.0, behind an nginx that passes on only the challenge path, `/.well-known/acme-challenge/`.
+
+- _Let's Encrypt production, same packages._ On 26 December 2026, the same program behind the same nginx got one trusted certificate, in 17 seconds. The program is [on GitHub](https://github.com/lucasdicioccio/salmon/pull/494 ).
+
+- _Let's Encrypt staging, Kitchen-Sink._ A build of the main branch of [Kitchen-Sink](https://kitchensink-tech.github.io/ ), run with `--acmeChallenge http-01`, got a first certificate, then a forced renewal that it served without a restart. It has not been tried in production. Kitchen-Sink 0.3.0.0 does not have this option; [0.4.0.0](https://github.com/kitchensink-tech/kitchensink/pull/68 ) is the release meant to add it.
+
 
 **TLS-ALPN-01**
 
-- _Let's Encrypt staging, published packages._ A new site got its certificate about 15 seconds after it started, and served it on port 443. It ran [Kitchen-Sink](https://kitchensink-tech.github.io/ ) 0.3.0.0 with acme-not-a-joke 0.3.0.0, acme-not-a-joke-wai 0.1.0.1 and acme-not-a-joke-warp 0.1.0.0.
+- _Let's Encrypt staging, published packages._ A new site got its certificate about 15 seconds after it started, and served it on port 443. It ran Kitchen-Sink 0.3.0.0 with acme-not-a-joke 0.3.0.0, acme-not-a-joke-wai 0.1.0.1 and acme-not-a-joke-warp 0.1.0.0.
 
 - _Let's Encrypt production, earlier patched build._ On 23 December 2026, a public Kitchen-Sink site got a trusted certificate. That build already had the fix released since in acme-not-a-joke-wai 0.1.0.1. The site shares port 443 with others, behind an nginx that passes connections on by server name without decrypting them. On staging, a forced renewal was served about three seconds later, without a restart.
 
 - _Local Pebble server._ `runAcmeDance_tlsalpn01_wai` got a certificate from [Pebble](https://github.com/letsencrypt/pebble ) 2.10.3, a test ACME server, with its validation enabled.
 
 
-**HTTP-01**
+**Not tested**
 
-- No run against an ACME server is recorded: not Let's Encrypt, and not Pebble.
+- With either challenge: validation over IPv6, and the renewal of a production certificate.
 
-- The test suite of acme-not-a-joke-wai checks, without an ACME server, that the middleware answers the challenge requests, and that answers are added and removed at the right steps.
+- With HTTP-01: a closed port 80, several names in one certificate, and a renewal that comes due by itself. The renewals above were forced.
+
+- With TLS-ALPN-01: a production certificate or a renewal with the published packages.
 
 
-Not checked yet: a production certificate or a renewal with the published packages, the renewal of a production certificate, and validation over IPv6.
+If Let's Encrypt refuses the answer to a challenge, the log of acme-not-a-joke-warp 0.1.0.0 only says that the server could not validate the challenge. It does not give Let's Encrypt's reason.
 
 ## Versions needed
 
