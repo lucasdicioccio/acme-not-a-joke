@@ -137,3 +137,32 @@ test-suite tls-alpn-01
       wai,
       warp,
       warp-tls,
+
+test-suite several-names
+    type: exitcode-stdio-1.0
+    hs-source-dirs: test
+    main-is: SeveralNames.hs
+    other-modules: FakeAcme
+    ghc-options: -Wall -Werror=incomplete-patterns -threaded
+    default-language: Haskell2010
+    default-extensions: OverloadedStrings OverloadedRecordDot
+    build-depends:
+      acme-not-a-joke,
+      acme-not-a-joke-wai,
+      aeson,
+      async,
+      base,
+      bytestring,
+      crypton,
+      crypton-asn1-encoding,
+      crypton-asn1-types,
+      crypton-x509,
+      http-client,
+      http-types,
+      jose,
+      network,
+      text,
+      tls,
+      wai,
+      warp,
+      warp-tls,

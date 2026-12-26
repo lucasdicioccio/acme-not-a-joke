@@ -201,8 +201,7 @@ no port 80. It uses the staging environment of Let's Encrypt.
 
 - HTTP-01 or TLS-ALPN-01 only: no wildcard certificates (they need DNS-01).
 - TLS-ALPN-01 challenges are answered over TLS 1.3 only.
-- One certificate per domain rather than one certificate for several names
-  (the dance of `acme-not-a-joke` validates a single authorization per order).
+- One certificate per domain rather than one certificate for several names.
 - Certificate keys are RSA, and the key is reused across renewals.
 - The names in a stored certificate are not checked against the domain of its
   directory.
