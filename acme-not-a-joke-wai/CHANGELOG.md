@@ -1,6 +1,6 @@
 # Revision history for acme-not-a-joke-wai
 
-## 0.1.0.1 -- 2026-12-25
+## 0.1.0.1 -- 2026-12-26
 
 * Fix TLS-ALPN-01 dances, which never got a certificate: the step handler of
   `Acme.NotAJoke.Wai.TlsAlpn01` (`runAcmeDance_tlsalpn01_wai` and
