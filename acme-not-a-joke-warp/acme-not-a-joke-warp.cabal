@@ -19,7 +19,7 @@ maintainer:         lucas@dicioccio.fr
 -- A copyright notice.
 copyright: Lucas DiCioccio 2023-2026
 category: Security
-tested-with: GHC == 9.8.2 || == 9.10.3
+tested-with: GHC == 9.8.2 || == 9.10.3 || == 9.14.2
 extra-doc-files: CHANGELOG.md README.md
 
 source-repository head
